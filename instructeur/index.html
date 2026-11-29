@@ -346,6 +346,25 @@ button.lesvink[aria-pressed="true"] .vink{background:linear-gradient(180deg,var(
 /* Krachtles (marinier): eigen kg bij % van 1RM */
 table.krachttabel td,table.krachttabel th{padding:9px 8px;font-size:15px}
 table.krachttabel tbody tr:nth-child(even) td{background:var(--vlak)}
+/* Uitvoering bij een krachtles: foto begin -> eind, afspelen in tempo, techniekpunten uit het rooster */
+details.uitv{margin-top:16px;border-top:1px solid var(--line);padding-top:4px}
+details.uitv summary{display:flex;justify-content:space-between;align-items:center;min-height:44px;font-weight:700;font-size:16px;cursor:pointer;list-style:none}
+details.uitv summary::-webkit-details-marker{display:none}
+details.uitv summary::after{content:"›";color:var(--lijn);font-size:22px;transform:rotate(90deg)}
+details.uitv:not([open]) summary::after{transform:none}
+.uitv-fases{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.uitv-fase{margin:0}
+.uitv-vak{aspect-ratio:4/5;border-radius:10px;overflow:hidden;border:2px solid var(--line);background:var(--card2)}
+.uitv-vak img{display:block;width:100%;height:100%;object-fit:contain}
+.uitv-fase figcaption{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:13px;color:var(--muted)}
+.uitv-fase figcaption b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--accent);color:var(--op);font-size:12px}
+.uitv-fases.op1 .uitv-fase:nth-child(1) .uitv-vak,.uitv-fases.op2 .uitv-fase:nth-child(2) .uitv-vak{border-color:var(--lijn)}
+.uitv-fases.op1 .uitv-fase:nth-child(2) img,.uitv-fases.op2 .uitv-fase:nth-child(1) img{opacity:.3}
+button.btn.uitv-speel{margin-top:10px;min-height:44px;font-size:15px}
+@media (prefers-reduced-motion:reduce){button.btn.uitv-speel{display:none}}
+ul.uitv-punten{list-style:none;margin:12px 0 0;padding:0}
+ul.uitv-punten li{position:relative;padding:8px 0 8px 22px;border-top:1px solid var(--line);overflow-wrap:break-word}
+ul.uitv-punten li::before{content:"";position:absolute;left:4px;top:15px;width:8px;height:8px;border-radius:2px;background:var(--accent)}
 /* Jouw tempo (marinier) */
 .out.loopuit b{font-size:17px}
 main{max-width:760px}
@@ -1430,6 +1449,10 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
   const MAX_UITLEG = 2000, MAX_KOP_KOLOM = 26;
   // Extra info per les: een kolom in tabblad Lessen met als kop "Toelichting" (mag elke kolom zijn; G-I zijn al in gebruik).
   const UITLEG_KOP = /^\s*toelichting\b/i;
+  // Techniekpunten per krachtoefening: tabblad "Techniek", rij 1 = koppen, vanaf rij 2: A = oefening, B-F = punten
+  // (een punt per cel; meer regels in één cel mag ook, met Enter). Zonder dit tabblad gaat er niets mee.
+  const TECHNIEK_BLAD = /^\s*techniek\s*$/i;
+  const MAX_TECHNIEK_RIJEN = 60, MAX_PUNTEN = 5, MAX_PUNT = 200, MAX_OEF_NAAM = 60, LAATSTE_PUNT_KOLOM = 6;
 
   async function readZip(buf) {
     const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
@@ -1489,6 +1512,49 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
   const lesNr = v => v === undefined || v === null || v === "" ? "" : (typeof v === "number" ? v.toFixed(2) : String(v).trim());
   const pad = n => String(n).padStart(2, "0");
 
+  const KOP_A1 = /^\s*(oefening|naam)/i;
+  /**
+   * Tabblad Techniek: { lijst: [{ naam, punten }], verslag }. Lege rijen en oefeningen zonder punten worden overgeslagen;
+   * een dubbele naam telt één keer. Het verslag zegt wat er wegviel, zodat Bestanden maken het kan melden.
+   */
+  function leesTechniekMetVerslag(sheets) {
+    const s = sheets.find(x => TECHNIEK_BLAD.test(String(x.naam)));
+    const bijna = sheets.map(x => String(x.naam)).filter(n => /techniek/i.test(n) && !TECHNIEK_BLAD.test(n));
+    const verslag = { gevonden: Boolean(s), bijna, koprij: "", dubbel: [], teVeelPunten: [], ingekort: 0, teVeelRijen: false };
+    if (!s) return { lijst: [], verslag };
+    const tekstVan = (v) => String(v === undefined ? "" : v).replace(/\s+/g, " ").trim();
+    const a1 = tekstVan(s.cells.A1);
+    if (a1 && !KOP_A1.test(a1)) verslag.koprij = a1.slice(0, MAX_OEF_NAAM);   // rij 1 is altijd de koprij
+    const uit = [], gezien = new Set();
+    for (let r = 2; r <= MAX_TECHNIEK_RIJEN + 1; r++) {
+      const naam = tekstVan(s.cells["A" + r]).slice(0, MAX_OEF_NAAM);
+      if (!naam) continue;
+      const punten = []; let teVeel = false;
+      for (let c = 2; c <= LAATSTE_PUNT_KOLOM; c++) {
+        const v = s.cells[colL(c) + r];
+        if (v === undefined) continue;
+        for (const regel of String(v).split(/\r?\n/)) {
+          const heel = regel.replace(/^\s*[-•*]\s*/, "").trim();
+          if (!heel) continue;
+          if (punten.length >= MAX_PUNTEN) { teVeel = true; continue; }
+          if (heel.length > MAX_PUNT) verslag.ingekort++;
+          punten.push(heel.slice(0, MAX_PUNT));
+        }
+      }
+      const sleutel = naam.toLowerCase();
+      if (!punten.length) continue;
+      if (gezien.has(sleutel)) { verslag.dubbel.push(naam); continue; }
+      if (teVeel) verslag.teVeelPunten.push(naam);
+      gezien.add(sleutel); uit.push({ naam, punten });
+    }
+    for (const k of Object.keys(s.cells)) {
+      const m = /^[A-F](\d+)$/.exec(k);
+      if (m && Number(m[1]) > MAX_TECHNIEK_RIJEN + 1) { verslag.teVeelRijen = true; break; }
+    }
+    return { lijst: uit, verslag };
+  }
+  const leesTechniek = (sheets) => leesTechniekMetVerslag(sheets).lijst;
+
   /** Leest het FTS-overzicht: tabblad "Lessen" plus elk tabblad met een blok "Planning". */
   async function leesRooster(buf, bronNaam, nu) {
     const sheets = await readXlsx(buf);
@@ -1505,7 +1571,7 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     }
     const mesos = [];
     for (const s of sheets) {
-      if (s.naam === "Lessen" || s.naam === "Instellingen") continue;
+      if (s.naam === "Lessen" || s.naam === "Instellingen" || TECHNIEK_BLAD.test(String(s.naam))) continue;
       let pr = 0;
       for (let r = 1; r < MAX_PLANNING_RIJ; r++) { const v = s.cells["A" + r]; if (typeof v === "string" && /^planning/i.test(v.trim())) { pr = r; break; } }
       if (!pr) continue;
@@ -1520,7 +1586,11 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     }
     if (!mesos.length) throw new ExcelFout("Geen meso-roosters met een blok 'Planning' gevonden.");
     const d = nu || new Date();
-    return { formaat: "mpt-rooster", versie: 1, gemaakt: pad(d.getDate()) + "-" + pad(d.getMonth() + 1) + "-" + d.getFullYear() + " " + pad(d.getHours()) + ":" + pad(d.getMinutes()), bron: String(bronNaam || ""), lessen, mesos };
+    const { lijst: techniek, verslag } = leesTechniekMetVerslag(sheets);
+    const rooster = { formaat: "mpt-rooster", versie: 1, gemaakt: pad(d.getDate()) + "-" + pad(d.getMonth() + 1) + "-" + d.getFullYear() + " " + pad(d.getHours()) + ":" + pad(d.getMinutes()), bron: String(bronNaam || ""), lessen, mesos, ...(techniek.length ? { techniek } : {}) };
+    // Verslag van tabblad Techniek alleen voor de melding: niet opsombaar, dus het gaat niet mee in het roosterbestand.
+    Object.defineProperty(rooster, "techniekVerslag", { value: Object.freeze(verslag), enumerable: false });
+    return rooster;
   }
 
   /** Alleen de gekozen meso's, met alleen de lessen die daarin voorkomen. Wijzigt het rooster zelf niet. */
@@ -1531,7 +1601,7 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     return Object.assign({}, rooster, { mesos, lessen });
   }
 
-  const api = Object.freeze({ ExcelFout, leesRooster, kies });
+  const api = Object.freeze({ ExcelFout, leesRooster, kies, leesTechniek, leesTechniekMetVerslag, MAX_PUNTEN, MAX_PUNT, MAX_TECHNIEK_RIJEN });
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Excel = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
@@ -1574,6 +1644,23 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
   }
   const heeftInhoud = () => bron !== null || ["#mPwA", "#mPwB", "#mGCode", "#mGNaam"].some((id) => $(id).value !== "");
 
+  /** Wat er uit tabblad Techniek meegaat, en wat er (stil) zou wegvallen. Leeg als er geen tabblad Techniek is. */
+  function techniekMelding(rooster) {
+    const lijst = rooster.techniek || [], v = rooster.techniekVerslag || {};
+    const zinnen = [];
+    if (lijst.length) zinnen.push("Techniekpunten gaan mee voor: " + lijst.map((t) => t.naam).join(", ") + ".");
+    else if (v.gevonden) zinnen.push("Let op: tabblad Techniek gevonden, maar er staat geen oefening met punten in. Zet de oefening in kolom A en de punten in B t/m F, vanaf rij 2.");
+    const weg = [];
+    if (v.koprij) weg.push("rij 1 is de koprij, dus '" + v.koprij + "' gaat niet mee");
+    if (v.dubbel && v.dubbel.length) weg.push("dubbel en dus maar één keer: " + v.dubbel.join(", "));
+    if (v.teVeelPunten && v.teVeelPunten.length) weg.push("meer dan " + Excel.MAX_PUNTEN + " punten bij " + v.teVeelPunten.join(", ") + " (de rest valt weg)");
+    if (v.ingekort) weg.push(aantal(v.ingekort, "punt", "punten") + " langer dan " + Excel.MAX_PUNT + " tekens ingekort");
+    if (v.teVeelRijen) weg.push("na rij " + (Excel.MAX_TECHNIEK_RIJEN + 1) + " wordt niets meer gelezen");
+    if (v.bijna && v.bijna.length) weg.push("tabblad " + v.bijna.map((n) => "'" + n + "'").join(", ") + " telt niet: het moet precies 'Techniek' heten");
+    if (weg.length) zinnen.push("Let op: " + weg.join("; ") + ".");
+    return zinnen.join(" ");
+  }
+
   async function opBestand() {
     const f = $("#exportIn").files[0];
     if (!f) return;
@@ -1592,7 +1679,8 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
           cb.addEventListener("change", tekenKnop);
           $("#mPick").append(el("label", null, cb, el("span", { text: m.naam }), el("small", { text: n ? n + " wk ingepland" : "leeg" })));
         });
-        msg($("#msgExport"), "✓ Rooster ingelezen. Vink hieronder aan welke meso('s) mee moeten naar de telefoon.", "ok");
+        const tech = techniekMelding(rooster);
+        msg($("#msgExport"), "✓ Rooster ingelezen." + (tech ? " " + tech : "") + " Vink hieronder aan welke meso('s) mee moeten naar de telefoon.", "ok");
       } else {
         if (f.size > MAX_EXPORT_BYTES) throw new Excel.ExcelFout("Dit bestand is te groot.");
         const obj = await Basis.leesJson(f, MAX_EXPORT_BYTES);
@@ -2274,7 +2362,7 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     const gevonden = [];
     for (const o of Array.isArray(oefeningen) ? oefeningen : []) {
       const n = String(o.naam || "").toLowerCase();
-      const namen = [n, ...(ANDERE_NAMEN[n] || [])].filter(Boolean);
+      const namen = [n, ...(Object.hasOwn(ANDERE_NAMEN, n) ? ANDERE_NAMEN[n] : [])].filter(Boolean);   // alleen eigen namen: "constructor" e.d. uit een bestand mag niets doen
       const plek = Math.min(...namen.map((x) => { const i = naam.indexOf(x); return i < 0 ? Infinity : i; }));
       if (plek < Infinity) gevonden.push({ naam: o.naam, plek });
     }

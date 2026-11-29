@@ -346,6 +346,25 @@ button.lesvink[aria-pressed="true"] .vink{background:linear-gradient(180deg,var(
 /* Krachtles (marinier): eigen kg bij % van 1RM */
 table.krachttabel td,table.krachttabel th{padding:9px 8px;font-size:15px}
 table.krachttabel tbody tr:nth-child(even) td{background:var(--vlak)}
+/* Uitvoering bij een krachtles: foto begin -> eind, afspelen in tempo, techniekpunten uit het rooster */
+details.uitv{margin-top:16px;border-top:1px solid var(--line);padding-top:4px}
+details.uitv summary{display:flex;justify-content:space-between;align-items:center;min-height:44px;font-weight:700;font-size:16px;cursor:pointer;list-style:none}
+details.uitv summary::-webkit-details-marker{display:none}
+details.uitv summary::after{content:"›";color:var(--lijn);font-size:22px;transform:rotate(90deg)}
+details.uitv:not([open]) summary::after{transform:none}
+.uitv-fases{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.uitv-fase{margin:0}
+.uitv-vak{aspect-ratio:4/5;border-radius:10px;overflow:hidden;border:2px solid var(--line);background:var(--card2)}
+.uitv-vak img{display:block;width:100%;height:100%;object-fit:contain}
+.uitv-fase figcaption{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:13px;color:var(--muted)}
+.uitv-fase figcaption b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--accent);color:var(--op);font-size:12px}
+.uitv-fases.op1 .uitv-fase:nth-child(1) .uitv-vak,.uitv-fases.op2 .uitv-fase:nth-child(2) .uitv-vak{border-color:var(--lijn)}
+.uitv-fases.op1 .uitv-fase:nth-child(2) img,.uitv-fases.op2 .uitv-fase:nth-child(1) img{opacity:.3}
+button.btn.uitv-speel{margin-top:10px;min-height:44px;font-size:15px}
+@media (prefers-reduced-motion:reduce){button.btn.uitv-speel{display:none}}
+ul.uitv-punten{list-style:none;margin:12px 0 0;padding:0}
+ul.uitv-punten li{position:relative;padding:8px 0 8px 22px;border-top:1px solid var(--line);overflow-wrap:break-word}
+ul.uitv-punten li::before{content:"";position:absolute;left:4px;top:15px;width:8px;height:8px;border-radius:2px;background:var(--accent)}
 /* Jouw tempo (marinier) */
 .out.loopuit b{font-size:17px}
 /* Dashboard-pagina (pc): zijbalk met tekst, lichte kopbalk, kerncijfers, aandacht nodig, sorteerbare tabel, weekstaven.
@@ -1539,7 +1558,7 @@ button.dlesweg:hover{color:var(--ink)}
     const gevonden = [];
     for (const o of Array.isArray(oefeningen) ? oefeningen : []) {
       const n = String(o.naam || "").toLowerCase();
-      const namen = [n, ...(ANDERE_NAMEN[n] || [])].filter(Boolean);
+      const namen = [n, ...(Object.hasOwn(ANDERE_NAMEN, n) ? ANDERE_NAMEN[n] : [])].filter(Boolean);   // alleen eigen namen: "constructor" e.d. uit een bestand mag niets doen
       const plek = Math.min(...namen.map((x) => { const i = naam.indexOf(x); return i < 0 ? Infinity : i; }));
       if (plek < Infinity) gevonden.push({ naam: o.naam, plek });
     }

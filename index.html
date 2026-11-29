@@ -345,6 +345,25 @@ button.lesvink[aria-pressed="true"] .vink{background:linear-gradient(180deg,var(
 /* Krachtles (marinier): eigen kg bij % van 1RM */
 table.krachttabel td,table.krachttabel th{padding:9px 8px;font-size:15px}
 table.krachttabel tbody tr:nth-child(even) td{background:var(--vlak)}
+/* Uitvoering bij een krachtles: foto begin -> eind, afspelen in tempo, techniekpunten uit het rooster */
+details.uitv{margin-top:16px;border-top:1px solid var(--line);padding-top:4px}
+details.uitv summary{display:flex;justify-content:space-between;align-items:center;min-height:44px;font-weight:700;font-size:16px;cursor:pointer;list-style:none}
+details.uitv summary::-webkit-details-marker{display:none}
+details.uitv summary::after{content:"›";color:var(--lijn);font-size:22px;transform:rotate(90deg)}
+details.uitv:not([open]) summary::after{transform:none}
+.uitv-fases{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.uitv-fase{margin:0}
+.uitv-vak{aspect-ratio:4/5;border-radius:10px;overflow:hidden;border:2px solid var(--line);background:var(--card2)}
+.uitv-vak img{display:block;width:100%;height:100%;object-fit:contain}
+.uitv-fase figcaption{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:13px;color:var(--muted)}
+.uitv-fase figcaption b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--accent);color:var(--op);font-size:12px}
+.uitv-fases.op1 .uitv-fase:nth-child(1) .uitv-vak,.uitv-fases.op2 .uitv-fase:nth-child(2) .uitv-vak{border-color:var(--lijn)}
+.uitv-fases.op1 .uitv-fase:nth-child(2) img,.uitv-fases.op2 .uitv-fase:nth-child(1) img{opacity:.3}
+button.btn.uitv-speel{margin-top:10px;min-height:44px;font-size:15px}
+@media (prefers-reduced-motion:reduce){button.btn.uitv-speel{display:none}}
+ul.uitv-punten{list-style:none;margin:12px 0 0;padding:0}
+ul.uitv-punten li{position:relative;padding:8px 0 8px 22px;border-top:1px solid var(--line);overflow-wrap:break-word}
+ul.uitv-punten li::before{content:"";position:absolute;left:4px;top:15px;width:8px;height:8px;border-radius:2px;background:var(--accent)}
 /* Jouw tempo (marinier) */
 .out.loopuit b{font-size:17px}
 </style>
@@ -2448,7 +2467,7 @@ table.krachttabel tbody tr:nth-child(even) td{background:var(--vlak)}
     const gevonden = [];
     for (const o of Array.isArray(oefeningen) ? oefeningen : []) {
       const n = String(o.naam || "").toLowerCase();
-      const namen = [n, ...(ANDERE_NAMEN[n] || [])].filter(Boolean);
+      const namen = [n, ...(Object.hasOwn(ANDERE_NAMEN, n) ? ANDERE_NAMEN[n] : [])].filter(Boolean);   // alleen eigen namen: "constructor" e.d. uit een bestand mag niets doen
       const plek = Math.min(...namen.map((x) => { const i = naam.indexOf(x); return i < 0 ? Infinity : i; }));
       if (plek < Infinity) gevonden.push({ naam: o.naam, plek });
     }
@@ -2470,38 +2489,123 @@ table.krachttabel tbody tr:nth-child(even) td{background:var(--vlak)}
 
 "use strict";
 /*
+ * Oefeningen: welke foto's (begin en eind) bij een krachtoefening horen, en de techniekpunten uit het rooster.
+ * De naam komt uit het groepsbestand (blad MPT_PERSOON) of uit de lesnaam; andere schrijfwijzen worden herkend
+ * ("Military press" = Overhead press). De foto's staan als losse bestanden in de map oefeningen/ naast de app.
+ * Losse functies zonder scherm, zodat ze met Node te testen zijn.
+ */
+(function (root) {
+  const MAP = "oefeningen/";
+  // id = bestandsnaam van de foto's (<id>-1.jpg = start, <id>-2.jpg = eindstand). Tempo: [s naar stand 2, s terug].
+  const LIJST = Object.freeze([
+    { id: "frontsquat", namen: ["front squat"], standen: ["Start", "Onder"], tempo: [2, 1] },
+    { id: "backsquat", namen: ["back squat", "barbell squat", "squat"], standen: ["Start", "Onder"], tempo: [2, 1] },
+    { id: "rdl", namen: ["romanian deadlift", "roemeense deadlift", "rdl"], standen: ["Start", "Onder"], tempo: [2, 1] },
+    { id: "deadlift", namen: ["deadlift", "dl"], standen: ["Start", "Boven"], tempo: [1, 2] },
+    { id: "incline", namen: ["incline bench press", "incline press", "incline bench"], standen: ["Start", "Borst"], tempo: [2, 1] },
+    { id: "bench", namen: ["bench press", "flat bench press", "bench"], standen: ["Start", "Borst"], tempo: [2, 1] },
+    { id: "ohp", namen: ["overhead press", "military press", "shoulder press", "ohp"], standen: ["Start", "Boven"], tempo: [1, 2] }
+  ].map(Object.freeze));
+  const MAX_NAAM = 60, MAX_PUNTEN = 5, MAX_PUNT = 200, MAX_TECHNIEK = 60;
+
+  const schoon = (t) => String(t || "").toLowerCase().replace(/\s+/g, " ").trim().slice(0, 200);
+
+  /** De oefening met precies deze naam (of een andere schrijfwijze ervan), of null. */
+  function zoek(naam) {
+    const n = schoon(naam);
+    return n ? LIJST.find((o) => o.namen.includes(n)) || null : null;
+  }
+
+  /** De oefening die als eerste in de lesnaam staat, of null. Langere namen gaan voor ("front squat" vóór "squat"). */
+  function uitLes(lesnaam) {
+    const n = " " + schoon(lesnaam).replace(/[^a-z0-9 ]/g, " ") + " ";
+    let beste = null;
+    for (const o of LIJST) {
+      for (const x of o.namen) {
+        const plek = n.indexOf(" " + x + " ");
+        if (plek >= 0 && (!beste || plek < beste.plek || (plek === beste.plek && x.length > beste.lengte))) beste = { o, plek, lengte: x.length };
+      }
+    }
+    return beste ? beste.o : null;
+  }
+
+  /** Foto's van een oefening: [start, eind] als adres naast de app. */
+  const fotos = (o) => [MAP + o.id + "-1.jpg", MAP + o.id + "-2.jpg"];
+
+  /** Controleert het tabblad Techniek uit het rooster; wat niet klopt wordt overgeslagen (het rooster zelf blijft bruikbaar). */
+  function geldigeTechniek(lijst) {
+    if (!Array.isArray(lijst)) return [];
+    const uit = [];
+    for (const t of lijst.slice(0, MAX_TECHNIEK)) {
+      if (!t || typeof t !== "object" || typeof t.naam !== "string" || !Array.isArray(t.punten)) continue;
+      const punten = t.punten.filter((p) => typeof p === "string" && p.trim()).slice(0, MAX_PUNTEN).map((p) => p.trim().slice(0, MAX_PUNT));
+      if (t.naam.trim() && punten.length) uit.push({ naam: t.naam.trim().slice(0, MAX_NAAM), punten });
+    }
+    return uit;
+  }
+
+  /** De techniekpunten voor een oefening: eerst op dezelfde naam, anders op dezelfde oefening (andere schrijfwijze). */
+  function techniekVoor(lijst, naam) {
+    const t = geldigeTechniek(lijst), n = schoon(naam);
+    if (!n) return [];
+    const zelfde = t.find((x) => schoon(x.naam) === n);
+    if (zelfde) return zelfde.punten;
+    const o = zoek(naam);
+    const via = o && t.find((x) => zoek(x.naam) === o);
+    return via ? via.punten : [];
+  }
+
+  const api = Object.freeze({ LIJST, MAP, MAX_PUNTEN, MAX_PUNT, MAX_NAAM, MAX_TECHNIEK, zoek, uitLes, fotos, geldigeTechniek, techniekVoor });
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.Oefeningen = api;
+})(typeof globalThis !== "undefined" ? globalThis : this);
+
+"use strict";
+/*
  * Kaart "Jouw gewichten" in het lesscherm van de marinier, alleen bij een krachtles.
  * De marinier kiest een oefening en ziet zijn eigen kg bij een reeks percentages van zijn 1RM.
  * Rekenregel zoals bij Uitslagen (% van 1RM): 1RM x %, op 0,1 kg. Het 1RM komt uit het groepsbestand op het toestel
  * (met terugval op de historie, zoals de uitslag). Er wordt niets bewaard of verstuurd.
+ * Daaronder "Uitvoering": foto van begin- en eindstand (vaste bestanden naast de app) en de techniekpunten uit het rooster.
  */
 (function (root) {
-  const { Basis, Les } = root;
+  const { Basis, Les, Oefeningen } = root;
   const { el } = Basis;
   const PERCENTAGES = Object.freeze([30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95]);   // van 30% tot 95%, per 5%
+  const HERHALINGEN = 4;   // zo vaak speelt "in tempo" de beweging af
   const isKracht = (discipline) => /kracht/i.test(String(discipline || ""));
   const kg = (rm, pct) => Les.krachtKg(rm, pct);   // zelfde afronding als instructeur en Uitslagen
   const kgTekst = (x) => x.toLocaleString("nl-NL", { maximumFractionDigits: 1 }) + " kg";
 
   let gekozen = "";   // laatst gekozen oefening (alleen in geheugen)
+  let timer = null;   // lopende tempo-weergave
+
+  const stopTempo = () => { clearTimeout(timer); timer = null; };
 
   /**
-   * Tekent de kaart in `host`. `opties`: { discipline, uitslagen (Uitslagen.maak of null), vnr (of ""), bewaarVnr(vnr) -> Promise }.
-   * Geen krachtles: host blijft leeg en verborgen.
+   * Tekent de kaart in `host`. `opties`: { discipline, lesnaam, heeftUitleg, techniek (uit het rooster),
+   * uitslagen (Uitslagen.maak of null), vnr (of ""), bewaarVnr(vnr) -> Promise }. Geen krachtles: host blijft leeg en verborgen.
    */
   function teken(host, opties) {
+    stopTempo();
     host.textContent = "";
     host.hidden = !isKracht(opties.discipline);
     if (host.hidden) return;
     host.append(el("h2", { text: "Jouw gewichten" }));
+    const uitvoeringHost = el("div", { class: "uitv-host" });
+    const zonderTabel = (tekst) => {   // geen kg te tonen: wel de uitvoering van de oefening uit de lesnaam
+      host.append(tekst);
+      const o = Oefeningen.uitLes(opties.lesnaam);
+      if (o) { tekenUitvoering(uitvoeringHost, o.namen[0], opties.techniek); host.append(uitvoeringHost); }
+    };
     const u = opties.uitslagen;
-    if (!u) return host.append(el("p", { class: "note", text: "Importeer het groepsbestand van je groep (…_MPT_….mpt), dan zie je hier je eigen kg bij elk percentage van je 1RM." }));
-    if (!opties.vnr) return vraagVnr(host, opties, "krachtVnr", "kg");
+    if (!u) return zonderTabel(el("p", { class: "note", text: "Importeer het groepsbestand van je groep (…_MPT_….mpt), dan zie je hier je eigen kg bij elk percentage van je 1RM." }));
+    if (!opties.vnr) { vraagVnr(host, opties, "krachtVnr", "kg"); return zonderTabel(document.createTextNode("")); }
     const p = u.zoek(opties.vnr);
-    if (!p) return host.append(nietGevonden(opties.vnr));
+    if (!p) return zonderTabel(nietGevonden(opties.vnr));
     let waarden;
     try { waarden = u.lesWaarden(p).kracht.filter((k) => typeof k.rm === "number" && k.rm > 0); } catch (_) { waarden = []; }
-    if (!waarden.length) return host.append(el("p", { class: "note", text: "In het groepsbestand staat (nog) geen 1RM voor V-nummer " + opties.vnr + "." }));
+    if (!waarden.length) return zonderTabel(el("p", { class: "note", text: "In het groepsbestand staat (nog) geen 1RM voor V-nummer " + opties.vnr + "." }));
     if (!waarden.some((k) => k.naam === gekozen)) {   // eerst een oefening uit de lesnaam (military press = overhead press)
       const uitNaam = Les.oefeningenUit(opties.lesnaam, waarden).filter((n) => waarden.some((k) => k.naam === n));
       gekozen = uitNaam[0] || waarden[0].naam;
@@ -2518,11 +2622,43 @@ table.krachttabel tbody tr:nth-child(even) td{background:var(--vlak)}
       for (const pct of PERCENTAGES) body.append(el("tr", null, el("td", { text: pct + "%" }), el("td", { text: kgTekst(kg(k.rm, pct)) })));
       tabel.append(el("p", { class: "muted small", text: "1RM " + k.naam + ": " + kgTekst(k.rm) }),
         el("div", { class: "tablewrap" }, el("table", { class: "ronden krachttabel" }, el("thead", null, el("tr", null, el("th", { text: "% van 1RM" }), el("th", { text: "Gewicht" }))), body)));
+      tekenUitvoering(uitvoeringHost, gekozen, opties.techniek);
     };
     keuze.addEventListener("change", vul);
     vul();
     host.append(el("label", { class: "f", for: "krachtOef", text: "Oefening" }), keuze, tabel,
-      el("p", { class: "note", text: "Uit je groepsbestand (V-nummer " + opties.vnr + ")." + (opties.heeftUitleg ? " Kies bij elke oefening het percentage uit de toelichting hierboven." : "") }));
+      el("p", { class: "note", text: "Uit je groepsbestand (V-nummer " + opties.vnr + ")." + (opties.heeftUitleg ? " Kies bij elke oefening het percentage uit de toelichting hierboven." : "") }),
+      uitvoeringHost);
+  }
+
+  /** "Uitvoering": foto's 1 -> 2 (als de oefening bekend is) en de techniekpunten uit het rooster. Niets van beide: leeg. */
+  function tekenUitvoering(host, naam, techniek) {
+    stopTempo();
+    host.textContent = "";
+    const o = Oefeningen.zoek(naam) || Oefeningen.uitLes(naam);
+    const punten = Oefeningen.techniekVoor(techniek, naam);
+    if (!o && !punten.length) return;
+    const blok = el("details", { class: "uitv", id: "uitvoering", open: "" }, el("summary", { text: "Uitvoering" }));
+    if (o) {
+      const [f1, f2] = Oefeningen.fotos(o);
+      const fase = (src, nr, stand) => el("figure", { class: "uitv-fase" },
+        el("div", { class: "uitv-vak" }, el("img", { src, alt: naam + ": " + stand.toLowerCase(), loading: "lazy", decoding: "async" })),
+        el("figcaption", null, el("b", { text: String(nr) }), el("span", { text: stand })));
+      const fases = el("div", { class: "uitv-fases" }, fase(f1, 1, o.standen[0]), fase(f2, 2, o.standen[1]));
+      fases.addEventListener("error", () => { fases.hidden = true; knop.hidden = true; }, true);   // foto niet te laden (offline, nog niet in de cache)
+      const tekstKnop = "Speel af in tempo (" + o.tempo[0] + " s " + o.standen[1].toLowerCase() + ", " + o.tempo[1] + " s terug)";
+      const knop = el("button", { type: "button", class: "btn sec uitv-speel", text: tekstKnop });
+      const klaar = () => { stopTempo(); fases.classList.remove("op1", "op2"); knop.textContent = tekstKnop; };
+      const stap = (stand, over) => {
+        if (over === 0) return klaar();
+        fases.classList.toggle("op1", stand === 1); fases.classList.toggle("op2", stand === 2);
+        timer = setTimeout(() => stap(stand === 1 ? 2 : 1, stand === 2 ? over - 1 : over), (stand === 1 ? o.tempo[1] : o.tempo[0]) * 1000);
+      };
+      knop.addEventListener("click", () => { if (timer) return klaar(); knop.textContent = "Stop"; stap(1, HERHALINGEN); });
+      blok.append(fases, knop);
+    }
+    if (punten.length) blok.append(el("ul", { class: "uitv-punten", id: "techniekPunten" }, ...punten.map((t) => el("li", { text: t }))));
+    host.append(blok);
   }
 
   /** V-nummer één keer vragen (gedeeld met Jouw tempo). `wat` zegt wat hij daarna ziet ("kg", "tijden"). */
@@ -2544,8 +2680,8 @@ table.krachttabel tbody tr:nth-child(even) td{background:var(--vlak)}
   /** Bewaard V-nummer staat niet in het groepsbestand: niet stil vervangen (dan zou hij onder een ander nummer inleveren). */
   const nietGevonden = (vnr) => el("p", { class: "note", text: "Je V-nummer " + vnr + " staat niet in het groepsbestand op dit toestel. Klopt het nummer niet, wijzig het dan bij Inleveren; anders vraag je instructeur om een nieuw groepsbestand." });
 
-  /** Vergrendelen: kaart leeg en keuze vergeten. */
-  function wis(host) { gekozen = ""; if (host) { host.textContent = ""; host.hidden = true; } }
+  /** Vergrendelen: kaart leeg, keuze vergeten, tempo-weergave gestopt. */
+  function wis(host) { stopTempo(); gekozen = ""; if (host) { host.textContent = ""; host.hidden = true; } }
 
   root.KrachtLes = Object.freeze({ teken, wis, isKracht, vraagVnr, nietGevonden, PERCENTAGES });
 })(globalThis);
@@ -2615,7 +2751,7 @@ table.krachttabel tbody tr:nth-child(even) td{background:var(--vlak)}
 "use strict";
 /* COMBATREADY (marinier) - schermen. Gebruikt Kluis (versleuteling) en Logboek (rekenregels). */
 (() => {
-const { Basis, Kluis, Logboek, FitLezer, Analyse, Grafiek, Brievenbus, Overzicht, Uitslagen, KrachtLes, LoopLes } = globalThis;
+const { Basis, Kluis, Logboek, FitLezer, Analyse, Grafiek, Brievenbus, Overzicht, Uitslagen, KrachtLes, LoopLes } = globalThis;   // Oefeningen wordt via KrachtLes gebruikt
 const { $, el, msg, busy } = Basis;
 const IDLE_MS = 10 * 60 * 1000;      // na 10 min niets doen: slot
 const HIDDEN_MS = 2 * 60 * 1000;     // app 2 min op achtergrond: slot
@@ -3226,7 +3362,7 @@ function tekenInlever() {
 /* ---------- krachtles: eigen kg bij % van 1RM (bron/krachtles.js) ---------- */
 function tekenKracht(L) {
   KrachtLes.teken($("#lesKracht"), {
-    discipline: L && L.d, lesnaam: L && L.les, heeftUitleg: Boolean(L && L.uitleg), uitslagen: staat && staat.uitslagen, vnr: (staat && staat.log && staat.log.vnr) || "",
+    discipline: L && L.d, lesnaam: L && L.les, heeftUitleg: Boolean(L && L.uitleg), techniek: staat && staat.rooster && staat.rooster.techniek, uitslagen: staat && staat.uitslagen, vnr: (staat && staat.log && staat.log.vnr) || "",
     bewaarVnr: async (vnr) => { await bewaarLog(Logboek.metVnr(staat.log, vnr)); if (staat && huidig) tekenKracht(huidig.item.les); }
   });
   LoopLes.teken($("#lesLoop"), {

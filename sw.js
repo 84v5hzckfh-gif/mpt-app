@@ -1,7 +1,9 @@
 // COMBATREADY (eigen repo) - service worker voor de marinier-pagina, de instructeurs-pagina en het dashboard (pc): alle drie werken offline.
 // VERSIE verhogen als de bestandenlijst hieronder verandert; voor alleen nieuwe inhoud hoeft het niet (de update komt bij de 2e keer openen).
-const VERSIE = "mptapp-v3";
-const BESTANDEN = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./instructeur/", "./instructeur/index.html", "./instructeur/manifest.webmanifest", "./dashboard/", "./dashboard/index.html", "./dashboard/manifest.webmanifest"];
+const VERSIE = "mptapp-v4";
+const BESTANDEN = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./instructeur/", "./instructeur/index.html", "./instructeur/manifest.webmanifest", "./dashboard/", "./dashboard/index.html", "./dashboard/manifest.webmanifest",
+  // foto's bij de krachtoefeningen (Uitvoering), zodat ze ook offline te zien zijn
+  "./oefeningen/backsquat-1.jpg", "./oefeningen/backsquat-2.jpg", "./oefeningen/frontsquat-1.jpg", "./oefeningen/frontsquat-2.jpg", "./oefeningen/deadlift-1.jpg", "./oefeningen/deadlift-2.jpg", "./oefeningen/rdl-1.jpg", "./oefeningen/rdl-2.jpg", "./oefeningen/bench-1.jpg", "./oefeningen/bench-2.jpg", "./oefeningen/incline-1.jpg", "./oefeningen/incline-2.jpg", "./oefeningen/ohp-1.jpg", "./oefeningen/ohp-2.jpg"];
 
 self.addEventListener("install", e => {
   // altijd vers ophalen bij installeren (niet uit de browsercache)
