@@ -329,6 +329,8 @@ button.day{width:100%;background:none;border:0;border-top:1px solid var(--line);
 .lesveld span{font-size:13px;color:var(--muted);font-weight:600}
 .testvelden{display:flex;flex-wrap:wrap;gap:8px}
 .testveld{flex:1 1 120px;display:flex;flex-direction:column;gap:4px;min-width:0}
+/* Lichaamsgewicht alleen op een regel, daaronder kg en herhalingen per oefening naast elkaar. */
+.testveld.breed{flex-basis:100%}
 .testveld span{font-size:13px;color:var(--muted);font-weight:600}
 .testveld input{margin:0}
 .tijdvakjes{display:flex;align-items:center;gap:6px}
@@ -3911,7 +3913,7 @@ function tekenTest(item) {
     const inp = el("input", { type: "text", class: "fill", inputmode: soort === "aantal" ? "numeric" : "decimal", maxlength: "8", autocomplete: "off", autocorrect: "off", spellcheck: "false",
       name: "search-test" + veld, placeholder: TEST_PLACEHOLDER[soort], "data-veld": veld, "aria-label": label });
     inp.value = waarde;
-    rijen.append(el("label", { class: "testveld" }, el("span", { text: label }), inp));
+    rijen.append(el("label", { class: veld === "gewicht" ? "testveld breed" : "testveld" }, el("span", { text: label }), inp));
   }
   host.append(el("label", { class: "f", text: "Mijn testuitslag" }), rijen,
     el("p", { class: "note", text: "Gaat mee als je je log inlevert. Je instructeur kijkt hem na; pas daarna telt hij mee. Je doeltijden en gewichten veranderen als je een nieuw groepsbestand krijgt." }));
