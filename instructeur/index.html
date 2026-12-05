@@ -1389,7 +1389,7 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
 "use strict";
 /*
  * Testuitslag: testwaarden bij de testlessen (1.00 looptest 200/600/1000 m, 1.00b 5 km, 5.00 bench/deadlift/pull-ups).
- * De instructeur vult ze in op de tablet (Les), de marinier op zijn telefoon (lesscherm). Op het dashboard tellen de
+ * 5.00 heeft ook het lichaamsgewicht (zelfde week als de tests). De instructeur vult ze in op de tablet (Les), de marinier op zijn telefoon (lesscherm). Op het dashboard tellen de
  * waarden van de tablet meteen; die van de marinier pas na Akkoord. "Naar Excel" maakt een .csv voor de macro
  * "Testuitslagen inlezen" (INVOER). De doeltijden veranderen pas na een nieuwe export en een nieuw groepsbestand.
  * Functies wijzigen hun invoer niet.
@@ -1404,22 +1404,24 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     benchReps: Object.freeze({ label: "Bench press herhalingen", soort: "aantal", grens: [1, 20] }),
     dlKg: Object.freeze({ label: "Deadlift kg", soort: "kg", grens: [10, 400] }),
     dlReps: Object.freeze({ label: "Deadlift herhalingen", soort: "aantal", grens: [1, 20] }),
-    pullups: Object.freeze({ label: "Pull-ups", soort: "aantal", grens: [0, 60] })
+    pullups: Object.freeze({ label: "Pull-ups", soort: "aantal", grens: [0, 60] }),
+    gewicht: Object.freeze({ label: "Lichaamsgewicht kg", soort: "kg", grens: [40, 200] })   // INVOER kolom E, voor de relatieve scores
   });
   // Lesnummer (zoals in het FTS-overzicht) -> velden. 1.00b staat (nog) niet in het FTS-overzicht.
   const TESTLESSEN = Object.freeze({ "1.00": Object.freeze(["t200", "t600", "t1000"]), "1.00b": Object.freeze(["t5000"]),
-    "5.00": Object.freeze(["benchKg", "benchReps", "dlKg", "dlReps", "pullups"]) });
+    "5.00": Object.freeze(["gewicht", "benchKg", "benchReps", "dlKg", "dlReps", "pullups"]) });
   // Kg en herhalingen horen bij elkaar (1RM = kg x (1 + reps/30)): allebei of geen van beide, en samen de nieuwste.
   const PAREN = Object.freeze([Object.freeze(["benchKg", "benchReps"]), Object.freeze(["dlKg", "dlReps"])]);
-  const VOLGORDE = Object.freeze(["t200", "t600", "t1000", "t5000", "benchKg", "benchReps", "dlKg", "dlReps", "pullups"]);
+  const VOLGORDE = Object.freeze(["t200", "t600", "t1000", "t5000", "benchKg", "benchReps", "dlKg", "dlReps", "pullups", "gewicht"]);
   // Groepen die samen gekozen worden voor Excel: een paar, of één los veld.
-  const DELEN = Object.freeze([["t200"], ["t600"], ["t1000"], ["t5000"], ...PAREN, ["pullups"]]);
+  const DELEN = Object.freeze([["t200"], ["t600"], ["t1000"], ["t5000"], ...PAREN, ["pullups"], ["gewicht"]]);
   const MAX_PERSONEN = 200;     // per les, zoals Les.MAX_AANWEZIG
   const MAX_ZELF = 50;          // testregels in één logbestand
   const MAX_BESLUITEN = 5000;
   const VNR_PATROON = /^\d{3,10}$/;
   const CSV_KOP = "COMBATREADY testuitslagen";
-  const CSV_KOLOMMEN = Object.freeze(["vnr", "testdatum", "200m", "600m", "1000m", "5km", "bench_kg", "bench_reps", "dl_kg", "dl_reps", "pullups"]);
+  const CSV_VERSIE = 2;   // 2: met gewicht (versie 1 had die kolom niet)
+  const CSV_KOLOMMEN = Object.freeze(["vnr", "testdatum", "200m", "600m", "1000m", "5km", "bench_kg", "bench_reps", "dl_kg", "dl_reps", "pullups", "gewicht"]);
   const STATUS = Object.freeze({ GEZIEN: "gezien", WACHT: "wacht", AKKOORD: "akkoord", GEWEIGERD: "geweigerd" });
 
   class TestFout extends Error {
@@ -1460,6 +1462,15 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     const m = tekst(min, 4).trim(), s = tekst(sec, 4).trim();
     if (!m && !s) return "";
     return (m || "0") + ":" + (s || "0").padStart(2, "0");
+  }
+  /** Telefoon: hoeveel cijfers het minutenvak van deze tijd mag hebben (200 m en 600 m: 1, 1000 m en 5 km: 2). */
+  const maxMinuten = (veld) => Math.floor(VELDEN[veld].grens[1] / 60);
+  const minutenCijfers = (veld) => String(maxMinuten(veld)).length;
+  /** Telefoon: is het minutenvak af, zodat hij door kan naar de seconden? "0" altijd; "1" bij 1000 m nog niet (kan 10 worden). */
+  function minutenKlaar(veld, t) {
+    const s = tekst(t, 4);
+    if (!/^\d+$/.test(s)) return false;
+    return s.length >= minutenCijfers(veld) || s === "0" || Number(s) * 10 > maxMinuten(veld);
   }
   /** Omgekeerd: "3:08" -> { min: "3", sec: "08" } om de vakjes te vullen. */
   function delenVanTijd(t) {
@@ -1567,6 +1578,7 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
       if (!heeft(w, veld)) continue;
       if (veld === "benchKg") delen.push("Bench press " + waardeTekst(veld, w.benchKg) + " kg × " + w.benchReps);
       else if (veld === "dlKg") delen.push("Deadlift " + waardeTekst(veld, w.dlKg) + " kg × " + w.dlReps);
+      else if (veld === "gewicht") delen.push("Gewicht " + waardeTekst(veld, w.gewicht) + " kg");
       else if (veld !== "benchReps" && veld !== "dlReps") delen.push(VELDEN[veld].label + " " + waardeTekst(veld, w[veld]));
     }
     return delen.join(" · ");
@@ -1638,7 +1650,7 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
   function csv(rijen, code, nu) {
     const cel = (w, veld) => (heeft(w, veld) ? (VELDEN[veld].soort === "tijd" ? mmss(w[veld]) : String(w[veld])) : "");
     const regelsTekst = rijen.map((r) => [r.vnr, r.testdatum, ...VOLGORDE.map((v) => cel(r.waarden, v))].join(";"));
-    return [CSV_KOP + ";1;" + tekst(code, 10) + ";" + (nu || new Date()).toISOString(), CSV_KOLOMMEN.join(";"), ...regelsTekst].join("\r\n") + "\r\n";
+    return [CSV_KOP + ";" + CSV_VERSIE + ";" + tekst(code, 10) + ";" + (nu || new Date()).toISOString(), CSV_KOLOMMEN.join(";"), ...regelsTekst].join("\r\n") + "\r\n";
   }
 
   /** Bewaarde besluiten en wat al naar Excel ging, gecontroleerd. */
@@ -1650,7 +1662,7 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
   }
 
   const api = Object.freeze({ VELDEN, TESTLESSEN, PAREN, VOLGORDE, STATUS, MAX_ZELF, CSV_KOP, CSV_KOLOMMEN, TestFout,
-    veldenVan, isTestles, leesTijd, autoTijd, tijdUitDelen, delenVanTijd, leesInvoer, waardeTekst, grensTekst, controleerWaarden, controleerTesten, controleerZelf,
+    veldenVan, isTestles, leesTijd, autoTijd, tijdUitDelen, delenVanTijd, minutenCijfers, minutenKlaar, leesInvoer, waardeTekst, grensTekst, controleerWaarden, controleerTesten, controleerZelf,
     samenvatting, regels, telt, voorExcel, nogNietInExcel, isTestDatum, csv, controleerBesluiten, mmss });
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Testuitslag = api;
@@ -4028,7 +4040,7 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     return testen;
   }
   const PLACEHOLDER = { tijd: "m:ss", kg: "kg", aantal: "aantal" };
-  const KOP = { t200: "200 m", t600: "600 m", t1000: "1000 m", t5000: "5 km", benchKg: "Bench kg", benchReps: "Bench ×", dlKg: "Deadlift kg", dlReps: "Deadlift ×", pullups: "Pull-ups" };
+  const KOP = { t200: "200 m", t600: "600 m", t1000: "1000 m", t5000: "5 km", benchKg: "Bench kg", benchReps: "Bench ×", dlKg: "Deadlift kg", dlReps: "Deadlift ×", pullups: "Pull-ups", gewicht: "Gewicht kg" };
   function tekenTest(h) {
     const { inhoud, bewaard } = einde, velden = Testuitslag.veldenVan(inhoud.les.nr);
     h.append(bewaard ? knop("‹ Les", () => { einde = null; naar("lijst"); }, "back") : knop("‹ Wie is er?", () => { einde = null; naar("aanwezig"); }, "back"));
@@ -4060,7 +4072,7 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     }
     tabel.append(body);
     h.append(kaart("Uitslagen", el("div", { class: "tablewrap" }, tabel),
-      el("p", { class: "note", text: velden.includes("benchKg") ? "Bench press en deadlift: kg en herhalingen allebei invullen (de 1RM rekent de Excel uit). Pull-ups: aantal." : "Grenzen: " + velden.map((v) => Testuitslag.VELDEN[v].label + " " + Testuitslag.grensTekst(v)).join(", ") + "." }),
+      el("p", { class: "note", text: velden.includes("benchKg") ? "Gewicht: lichaamsgewicht in kg (voor de relatieve scores). Bench press en deadlift: kg en herhalingen allebei invullen (de 1RM rekent de Excel uit). Pull-ups: aantal." : "Grenzen: " + velden.map((v) => Testuitslag.VELDEN[v].label + " " + Testuitslag.grensTekst(v)).join(", ") + "." }),
       el("p", { class: "note", text: "De doeltijden en gewichten veranderen pas als de uitslagen via het dashboard (Naar Excel) in de Excel staan en er een nieuw groepsbestand is gemaakt." })));
     h.append(bewaard ? knop("Klaar", () => { einde = null; naar("lijst"); }, "btn sec", { id: "btnLesKlaar" }) : knop("Einde", opEinde, "btn", { id: "btnLesEinde" }));
   }
