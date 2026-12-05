@@ -331,6 +331,9 @@ button.day{width:100%;background:none;border:0;border-top:1px solid var(--line);
 .testveld{flex:1 1 120px;display:flex;flex-direction:column;gap:4px;min-width:0}
 .testveld span{font-size:13px;color:var(--muted);font-weight:600}
 .testveld input{margin:0}
+.tijdvakjes{display:flex;align-items:center;gap:6px}
+.tijdvakjes b{font-size:20px;line-height:1}
+.tijdvakjes input.tijddeel{width:3.4em;flex:0 0 auto;text-align:center;padding-left:4px;padding-right:4px}
 button.lesweg{flex:0 0 44px;height:44px;border-radius:999px;border:1px solid var(--field-line);background:none;color:var(--muted);font-size:20px;cursor:pointer}
 .chips.lesaanwezig{flex-wrap:wrap;overflow-x:visible}
 .chips.lesaanwezig button{font-variant-numeric:tabular-nums}
@@ -1842,6 +1845,25 @@ ul.uitv-punten li::before{content:"";position:absolute;left:4px;top:15px;width:8
     m = /^(\d{1,3})$/.exec(t);
     return m ? Number(m[1]) : null;
   }
+  const MAX_TIJDCIJFERS = 4;   // mm:ss
+  /** Tablet: alleen cijfers typen, de dubbele punt komt vanzelf ("3" -> "0:03", "308" -> "3:08"). Alleen nullen = leeg. */
+  function autoTijd(v) {
+    const cijfers = tekst(v, 20).replace(/\D/g, "").replace(/^0+/, "").slice(0, MAX_TIJDCIJFERS);
+    if (!cijfers) return "";
+    const min = cijfers.length > 2 ? Number(cijfers.slice(0, -2)) : 0;
+    return min + ":" + cijfers.slice(-2).padStart(2, "0");
+  }
+  /** Telefoon: minuten en seconden in twee vakjes -> "m:ss" (leeg als beide leeg; seconden met één cijfer krijgen een 0 ervoor). */
+  function tijdUitDelen(min, sec) {
+    const m = tekst(min, 4).trim(), s = tekst(sec, 4).trim();
+    if (!m && !s) return "";
+    return (m || "0") + ":" + (s || "0").padStart(2, "0");
+  }
+  /** Omgekeerd: "3:08" -> { min: "3", sec: "08" } om de vakjes te vullen. */
+  function delenVanTijd(t) {
+    const m = /^(\d{1,2})[:.,](\d{2})$/.exec(tekst(t, 12).trim());
+    return m ? { min: String(Number(m[1])), sec: m[2] } : { min: "", sec: "" };
+  }
   function leesKg(v) {
     const t = tekst(v, 12).trim();
     if (!/^\d{1,3}(?:[.,]\d)?$/.test(t)) return null;   // hooguit één decimaal: 102,5
@@ -2026,7 +2048,7 @@ ul.uitv-punten li::before{content:"";position:absolute;left:4px;top:15px;width:8
   }
 
   const api = Object.freeze({ VELDEN, TESTLESSEN, PAREN, VOLGORDE, STATUS, MAX_ZELF, CSV_KOP, CSV_KOLOMMEN, TestFout,
-    veldenVan, isTestles, leesTijd, leesInvoer, waardeTekst, grensTekst, controleerWaarden, controleerTesten, controleerZelf,
+    veldenVan, isTestles, leesTijd, autoTijd, tijdUitDelen, delenVanTijd, leesInvoer, waardeTekst, grensTekst, controleerWaarden, controleerTesten, controleerZelf,
     samenvatting, regels, telt, voorExcel, nogNietInExcel, isTestDatum, csv, controleerBesluiten, mmss });
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Testuitslag = api;
@@ -3862,7 +3884,7 @@ function tekenInlever() {
 }
 
 /* ---------- testles (1.00, 1.00b, 5.00): eigen uitslag, telt pas na akkoord van de instructeur ---------- */
-const TEST_PLACEHOLDER = { tijd: "m:ss", kg: "kg", aantal: "aantal" };
+const TEST_PLACEHOLDER = { tijd: "m,ss", kg: "kg", aantal: "aantal" };
 function tekenTest(item) {
   const host = $("#lesTest"), velden = item.isTheorie ? null : Testuitslag.veldenVan(item.nr);
   host.textContent = "";
@@ -3872,15 +3894,41 @@ function tekenTest(item) {
   const rijen = el("div", { class: "testvelden" });
   for (const veld of velden) {
     const { label, soort } = Testuitslag.VELDEN[veld];
+    const waarde = veld in oud ? Testuitslag.waardeTekst(veld, oud[veld]) : "";
+    if (soort === "tijd") { rijen.append(tijdVakjes(veld, label, waarde)); continue; }
     const inp = el("input", { type: "text", class: "fill", inputmode: soort === "aantal" ? "numeric" : "decimal", maxlength: "8", autocomplete: "off", autocorrect: "off", spellcheck: "false",
       name: "search-test" + veld, placeholder: TEST_PLACEHOLDER[soort], "data-veld": veld, "aria-label": label });
-    if (veld in oud) inp.value = Testuitslag.waardeTekst(veld, oud[veld]);
+    inp.value = waarde;
     rijen.append(el("label", { class: "testveld" }, el("span", { text: label }), inp));
   }
   host.append(el("label", { class: "f", text: "Mijn testuitslag" }), rijen,
     el("p", { class: "note", text: "Gaat mee als je je log inlevert. Je instructeur kijkt hem na; pas daarna telt hij mee. Je doeltijden en gewichten veranderen als je een nieuw groepsbestand krijgt." }));
 }
-const testVelden = () => Object.fromEntries([...$("#lesTest").querySelectorAll("input[data-veld]")].map((i) => [i.dataset.veld, i.value]));
+/** Tijd als twee vakjes: minuten : seconden (cijfertoetsenbord; na twee cijfers door naar het volgende vakje). */
+const TIJD_CIJFERS = 2;
+function tijdVakjes(veld, label, waarde) {
+  const { min, sec } = Testuitslag.delenVanTijd(waarde);
+  const vak = (deel, plaats, tekst, naam) => el("input", { type: "text", class: "fill tijddeel", inputmode: "numeric", maxlength: String(TIJD_CIJFERS), autocomplete: "off", autocorrect: "off", spellcheck: "false",
+    name: "search-test" + veld + deel, placeholder: plaats, "data-tijd": veld, "data-deel": deel, "aria-label": label + " " + naam, value: tekst });
+  const m = vak("m", "m", min, "minuten"), s = vak("s", "ss", sec, "seconden");
+  for (const inp of [m, s]) {
+    inp.addEventListener("input", () => {
+      inp.value = inp.value.replace(/\D/g, "").slice(0, TIJD_CIJFERS);
+      if (inp.value.length < TIJD_CIJFERS) return;
+      const alle = [...$("#lesTest").querySelectorAll("input")], volgende = alle[alle.indexOf(inp) + 1];
+      if (volgende) volgende.focus();
+    });
+  }
+  return el("div", { class: "testveld" }, el("span", { text: label }), el("div", { class: "tijdvakjes" }, m, el("b", { text: ":" }), s));
+}
+const testVelden = () => {
+  const host = $("#lesTest"), uit = Object.fromEntries([...host.querySelectorAll("input[data-veld]")].map((i) => [i.dataset.veld, i.value]));
+  for (const m of host.querySelectorAll('input[data-deel="m"]')) {
+    const s = host.querySelector('input[data-deel="s"][data-tijd="' + m.dataset.tijd + '"]');
+    uit[m.dataset.tijd] = Testuitslag.tijdUitDelen(m.value, s ? s.value : "");
+  }
+  return uit;
+};
 function testGewijzigd() {
   if ($("#lesTest").hidden || !huidig) return false;
   const oud = (huidig.item.log && huidig.item.log.test) || {};
