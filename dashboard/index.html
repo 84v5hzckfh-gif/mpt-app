@@ -151,6 +151,10 @@ button.openles{display:flex;align-items:center;gap:14px;width:100%;text-align:le
 .dag:last-child{padding-bottom:2px}
 button.dag{cursor:pointer}
 .dag .dn{flex:0 0 5.6em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:650;font-size:14px;color:var(--muted);padding-top:2px}
+.dn small.datum{display:block;font-weight:500;font-size:12px}
+.dag.vandaag .dn{color:var(--lijn)}
+.dag.vandaag .dn small.datum{font-weight:700}
+.meta.theorie{margin-top:4px}
 .les{flex:1 1 120px;min-width:0;border-left:4px solid var(--line);border-radius:2px;padding:2px 0 2px 10px}
 .les .nr{font-size:12px;color:var(--muted);font-weight:650;letter-spacing:.02em}
 .les b{display:block;font-weight:600;margin:1px 0 3px}
@@ -159,6 +163,7 @@ button.dag{cursor:pointer}
 .stand.gedaan{background:var(--goed-bg);color:var(--goed)}
 .stand.niet{background:var(--niet-bg);color:var(--niet)}
 .stand.vervallen{color:var(--oud)}
+.oudrooster{color:var(--oud);font-weight:650}
 .dag.vervallen .les b{text-decoration:line-through;color:var(--muted)}
 
 /* trend */
@@ -323,6 +328,10 @@ button.day{width:100%;background:none;border:0;border-top:1px solid var(--line);
 .lesregel:first-of-type{border-top:0}
 .lesveld{flex:1 1 130px;display:flex;flex-direction:column;gap:4px;min-width:0}
 .lesveld span{font-size:13px;color:var(--muted);font-weight:600}
+.testvelden{display:flex;flex-wrap:wrap;gap:8px}
+.testveld{flex:1 1 120px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.testveld span{font-size:13px;color:var(--muted);font-weight:600}
+.testveld input{margin:0}
 button.lesweg{flex:0 0 44px;height:44px;border-radius:999px;border:1px solid var(--field-line);background:none;color:var(--muted);font-size:20px;cursor:pointer}
 .chips.lesaanwezig{flex-wrap:wrap;overflow-x:visible}
 .chips.lesaanwezig button{font-variant-numeric:tabular-nums}
@@ -332,6 +341,8 @@ button.lesweg{flex:0 0 44px;height:44px;border-radius:999px;border:1px solid var
 .leslijst li button.g:disabled{cursor:default;opacity:1}
 .leslijst .linkish{flex:0 0 auto}
 table.lestabel td,table.lestabel th{padding:9px 8px}
+table.lestest td{padding:6px 4px}
+table.lestest input{width:4.4em;min-width:0;padding:8px 6px;margin:0;text-align:center}
 table.lestabel tbody tr:nth-child(even) td{background:var(--vlak)}
 .lesonbekend{color:var(--muted);font-size:12px}
 /* Les: groep aanvinken (aangevinkt = aanwezig) */
@@ -367,6 +378,7 @@ ul.uitv-punten li{position:relative;padding:8px 0 8px 22px;border-top:1px solid 
 ul.uitv-punten li::before{content:"";position:absolute;left:4px;top:15px;width:8px;height:8px;border-radius:2px;background:var(--accent)}
 /* Jouw tempo (marinier) */
 .out.loopuit b{font-size:17px}
+#msgExport{white-space:pre-line}   /* melding planner: één punt per regel */
 /* Dashboard-pagina (pc): zijbalk met tekst, lichte kopbalk, kerncijfers, aandacht nodig, sorteerbare tabel, weekstaven.
    Kleuren uit app.css; alleen wat hier extra nodig is staat hieronder, licht en donker. */
 body.dash{--spoor:#edf1e3;--rail:#0f130b;--railink:#a9b39c;--railrood:#ff9b8a;--laag:#e29a87;--schaduw:0 1px 2px rgba(20,26,12,.05),0 10px 30px rgba(20,26,12,.07);font-size:14px}
@@ -429,7 +441,7 @@ body.dash .msg{margin:0}
 #dashInhoud .note{margin:-6px 0 0}
 
 /* kerncijfers */
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px}   /* 4 of 5 vakken (Theorie alleen als het rooster theorie heeft) op één regel */
 .kpi .kop{color:var(--muted);font-size:12.5px;font-weight:650}
 .kpi .v{font-size:30px;font-weight:750;margin-top:6px;font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:1.15;overflow-wrap:break-word}
 .kpi .v .st{font-size:16px;padding:6px 14px;margin:4px 0 2px;letter-spacing:0}
@@ -441,6 +453,9 @@ body.dash .msg{margin:0}
 .kpi .delta{margin-left:0}
 .delta.let{color:var(--oud)}
 .oud{color:var(--oud);font-weight:700}
+.metlabel{display:inline-flex;flex-direction:column;gap:2px}
+.metlabel small{font-size:11px;white-space:nowrap}
+p.note.oud{font-weight:650}
 
 /* tabel */
 .tabelvak{overflow-x:auto;
@@ -458,6 +473,8 @@ table.groepen th[aria-sort="ascending"] button.sorteer::after{content:" ▴";col
 table.groepen th[aria-sort="descending"] button.sorteer,table.groepen th[aria-sort="ascending"] button.sorteer{color:var(--ink)}
 table.groepen td{padding:11px 10px;border-top:1px solid var(--line);white-space:nowrap}
 table.groepen th.n,table.groepen td.n{text-align:right}
+table.groepen td.breek{white-space:normal;min-width:130px}   /* lange meso-naam mag over twee regels, zodat de tabel bij 1280 px past */
+@media (max-width:1400px){table.groepen td{padding:11px 7px}}
 table.groepen td button{background:none;border:0;padding:0;font:inherit;font-weight:750;color:var(--ink);cursor:pointer;text-align:left}
 table.groepen td button:hover{text-decoration:underline}
 table.groepen tbody tr:hover td{background:var(--vlak)}
@@ -467,7 +484,7 @@ table.groepen tbody tr:hover td{background:var(--vlak)}
 .st.ach{background:var(--niet-bg);color:var(--niet)}
 .st.grijs{background:var(--vlak);color:var(--muted)}
 .st.leeg{background:var(--vlak);color:var(--muted)}
-.balk{display:inline-block;vertical-align:middle;width:100px;height:8px;border-radius:999px;background:var(--spoor);overflow:hidden;margin-right:8px}
+.balk{display:inline-block;vertical-align:middle;width:80px;height:8px;border-radius:999px;background:var(--spoor);overflow:hidden;margin-right:8px}
 .balk span{display:block;height:100%;border-radius:999px;background:var(--lijn)}
 .balk.laag span{background:var(--laag)}
 .balk.grijs span{background:var(--muted);opacity:.55}   /* zonder ledenlijst: getal is onvolledig, dus geen groen */
@@ -518,7 +535,6 @@ table.mariniers td button{font-variant-numeric:tabular-nums}
 /* smaller scherm: werkt, maar is niet het doel (dashboard is voor de pc) */
 /* laptop (tot 1200): smallere zijbalk zonder "Groepen"/"achter", smallere balkjes, zodat de tabel past */
 @media (max-width:1200px){.rail{width:150px;padding:18px 10px}.rvoor{display:none}.merknaam b{font-size:10.5px;letter-spacing:0}.merkrij{gap:8px;padding:0 2px 14px}.balk{width:60px}.railknop{padding:0 10px}}
-@media (max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:700px){
   .dashapp{flex-direction:column;padding:12px;gap:12px}
   .rail{flex-direction:row;align-items:center;width:auto;height:auto;position:static;padding:8px 10px;border-radius:18px;gap:4px}
@@ -536,8 +552,15 @@ table.mariniers td button{font-variant-numeric:tabular-nums}
 }
 @media (max-width:420px){.kpis{grid-template-columns:1fr}}
 /* Gegeven lessen: les van de pc halen */
-button.dlesweg{font:inherit;font-size:12.5px;color:var(--muted);background:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:32px;cursor:pointer;white-space:nowrap}
-button.dlesweg:hover{color:var(--ink)}
+table.groepen td button.dlesweg,button.dlesweg{font:inherit;font-size:12.5px;color:var(--muted);background:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:32px;cursor:pointer;white-space:nowrap}
+table.groepen td button.dlesweg:hover{text-decoration:none;color:var(--ink)}
+/* testuitslagen */
+.st.oranje{background:var(--vlak);color:var(--oud)}
+.testknoppen{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+table.groepen td button.dtest,button.dtest{font:inherit;font-size:12.5px;font-weight:700;color:var(--ink);background:var(--vlak);border:1px solid var(--lijn);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer;white-space:nowrap}
+table.groepen td button.dtest.ja{background:var(--accent);color:#0d1205;border-color:transparent}
+table.groepen td button.dtest:hover{text-decoration:none;filter:brightness(1.08)}
+#btnTestExcel{margin:12px 0 14px}
 </style>
 </head>
 <body class="dash">
@@ -558,8 +581,9 @@ button.dlesweg:hover{color:var(--ink)}
       <details class="duitleg">
         <summary class="knop l">Hoe wordt dit berekend?</summary>
         <div class="uitlegvak">
-          <p>Per groep de laatste week waarin minstens een kwart van de groep iets heeft gelogd (één marinier die vooruit logt, verschuift de groep niet). Met rooster tellen alleen weken uit het rooster.</p>
-          <p>Ingeleverd: wie in die week iets logde, van iedereen die ooit inleverde. Gedaan van gepland: alleen lessen die in het rooster staan.</p>
+          <p>Per groep de laatste week waarin minstens een kwart van de groep een les heeft gelogd (één marinier die vooruit logt, verschuift de groep niet). Met rooster tellen alleen weken uit het rooster. Theorie telt hier niet mee, behalve bij een groep die nog alleen theorie logde.</p>
+          <p>Ingeleverd: wie in die week iets logde (les of theorie), van iedereen die ooit inleverde. Gedaan van gepland: alleen lessen die in het rooster staan.</p>
+          <p>Theorie (middag) is een eigen lijn: gedaan van gepland, alleen theorie uit het rooster. Telt niet voor Achter, niet in de belasting en niet in per les.</p>
           <p>Belasting = zwaarte × minuten, gemiddeld over wie in die week logde. Per les = belasting gedeeld door het aantal gedane lessen. De pijl vergelijkt de belasting per les met de week ervoor (zonder rooster alleen als die week ook gelogd is); zo geeft een week met minder lessen, of een week die nog loopt, geen schijnbare daling. ▼ grijs of ▲ grijs: lager of iets hoger, op zich niet goed of slecht. ▲ in oranje: meer dan 15% hoger per les dan de week ervoor, een sterke stijging om even naar te kijken. In de grafiek: een lage staaf met weinig lessen eronder komt meestal door minder lessen of een week die nog loopt, niet door minder inzet.</p>
           <p>Meso: het blok van het rooster (bijv. Meso 1), met weeknummers. Op schema: minstens de helft van de geplande lessen gedaan. Achter: minder dan de helft gedaan, niets ingeleverd voor die week, of (met ledenlijst) nog nooit iets ingeleverd. Zonder rooster telt alleen wie niets inleverde; zonder ledenlijst ontbreekt wie nog nooit inleverde. Achter is dan een ondergrens ("minstens").</p>
           <p>Ledenlijst: uit het groepsbestand (…_MPT_….mpt, met het groepswachtwoord) worden alleen de V-nummers bewaard. Dan telt ook wie nog nooit inleverde mee. Zonder ledenlijst (*) telt alleen wie ooit inleverde.</p>
@@ -697,7 +721,16 @@ button.dlesweg:hover{color:var(--ink)}
     return m ? m[3] + m[2] + m[1] + (m[4] || "00") + (m[5] || "00") : null;
   }
 
-  root.Basis = Object.freeze({ $, el, msg, busy, maakOpslag, bewaakSlot, leesJson, geefBestand, datumNu, datumTijdNu, datumVolgorde });
+  // Rij knoppen die opzij schuift (weken): de gekozen knop in beeld. Alleen opzij; de pagina zelf schuift niet.
+  function gekozenInBeeld(rij) {
+    requestAnimationFrame(() => {
+      const b = rij.querySelector('[aria-pressed="true"]');
+      if (!b || rij.scrollWidth <= rij.clientWidth) return;
+      const r = rij.getBoundingClientRect(), k = b.getBoundingClientRect();
+      rij.scrollLeft += (k.left - r.left) - (r.width - k.width) / 2;
+    });
+  }
+  root.Basis = Object.freeze({ $, el, msg, busy, maakOpslag, bewaakSlot, leesJson, geefBestand, datumNu, datumTijdNu, datumVolgorde, gekozenInBeeld });
 })(typeof globalThis !== "undefined" ? globalThis : this);
 
 "use strict";
@@ -921,6 +954,10 @@ button.dlesweg:hover{color:var(--ink)}
   function controleerRooster(rooster) {
     const isObject = (v) => Boolean(v) && typeof v === "object" && !Array.isArray(v);
     if (!isObject(rooster) || !geldigeMesos(rooster).every((m) => m.weken.every(isObject))) throw new RoosterFout();
+    // Velden uit de planner: een onleesbare datum of middag zou de app later laten vastlopen, dus het hele rooster weigeren.
+    const isGoedeWeek = (w) => (w.datum === undefined || isGeldigeDatum(w.datum))
+      && (w.middag === undefined || (Array.isArray(w.middag) && w.middag.length <= MAX_DAG + 1 && w.middag.every((t) => typeof t === "string")));
+    if (!geldigeMesos(rooster).every((m) => m.weken.every(isGoedeWeek))) throw new RoosterFout();
     return rooster;
   }
 
@@ -934,27 +971,39 @@ button.dlesweg:hover{color:var(--ink)}
     return { d: tekst(les.d), les: tekst(les.les), zone: tekst(les.zone), km: tekst(les.km), opdr: tekst(les.opdr), uitleg: tekst(les.uitleg).slice(0, MAX_UITLEG) };
   }
 
+  // Theorie in de middag (uit de planner): één per dag, te loggen als gedaan/niet gedaan zonder zwaarte en minuten, dus zonder belasting.
+  const THEORIE_NR = "T";
+  const THEORIE = "Theorie";
+  const MAX_ONDERWERP = 80;
+  const isTheorieNr = (nr) => nr === THEORIE_NR;
+  // Een middag met meer dan 7 dagen is geen geldig planner-veld: dan geen theorie (de marinier-app weigert zo'n rooster; Groepen toont alleen de lessen).
+  const theorieVan = (week, dag) => (week && Array.isArray(week.middag) && week.middag.length <= MAX_DAG + 1 && typeof week.middag[dag] === "string" ? week.middag[dag].trim().slice(0, MAX_ONDERWERP) : "");
+
   /**
-   * De week als lijst voor het scherm: per dag de geplande les, plus lessen
+   * De week als lijst voor het scherm: per dag de geplande les, de theorie van de middag (als die er is), plus lessen
    * die wel gelogd zijn maar niet meer in het rooster staan (vervallen).
    */
   function weekItems(rooster, meso, week, log) {
     const mesoNaam = String(meso.naam);
     const wk = String(week.wk);
     const gelogd = Object.entries(log.items).filter(([, e]) => e.meso === mesoNaam && e.wk === wk);
+    const item = (dag, dagNaam, nr, les, isTheorie) => ({
+      sleutel: sleutelVan(mesoNaam, wk, dag, nr), dag, dagNaam, nr, les, log: log.items[sleutelVan(mesoNaam, wk, dag, nr)] || null, isVervallen: false, isTheorie
+    });
     return dagNamen(meso).flatMap((dagNaam, dag) => {
       const ruw = (week.dagen || [])[dag];
-      const nr = ruw ? String(ruw) : null;
-      const gepland = nr ? [{
-        sleutel: sleutelVan(mesoNaam, wk, dag, nr), dag, dagNaam, nr,
-        les: lesVan(rooster, nr), log: log.items[sleutelVan(mesoNaam, wk, dag, nr)] || null, isVervallen: false
-      }] : [];
-      const vervallen = gelogd.filter(([, e]) => e.dag === dag && e.nr !== nr).map(([sleutel, e]) => ({
+      const nr = ruw && String(ruw) !== THEORIE_NR ? String(ruw) : null;   // "T" is gereserveerd voor theorie
+      const onderwerp = theorieVan(week, dag);
+      const gepland = [
+        ...(nr ? [item(dag, dagNaam, nr, lesVan(rooster, nr), false)] : []),
+        ...(onderwerp ? [item(dag, dagNaam, THEORIE_NR, { d: THEORIE, les: onderwerp, zone: "", km: "", opdr: "", uitleg: "" }, true)] : [])
+      ];
+      const vervallen = gelogd.filter(([, e]) => e.dag === dag && !gepland.some((g) => g.nr === e.nr)).map(([sleutel, e]) => ({
         sleutel, dag, dagNaam, nr: e.nr,
-        les: { d: tekst(e.d), les: tekst(e.les), zone: "", km: "", opdr: "" }, log: e, isVervallen: true
+        les: { d: tekst(e.d), les: tekst(e.les), zone: "", km: "", opdr: "" }, log: e, isVervallen: true, isTheorie: isTheorieNr(e.nr)
       }));
       const items = [...gepland, ...vervallen];
-      return items.length ? items : [{ sleutel: null, dag, dagNaam, nr: null, les: null, log: null, isVervallen: false }];
+      return items.length ? items : [{ sleutel: null, dag, dagNaam, nr: null, les: null, log: null, isVervallen: false, isTheorie: false }];
     });
   }
 
@@ -963,7 +1012,8 @@ button.dlesweg:hover{color:var(--ink)}
   function planVan(rooster) {
     const lessenVan = (meso, week) => weekItems(rooster, meso, week, leegLog()).filter((i) => i.nr && i.dag <= MAX_DAG)
       .map((i) => ({ dag: i.dag, nr: i.nr, d: i.les ? i.les.d : "", les: i.les ? i.les.les : "" }));
-    return { gemaakt: tekst(rooster.gemaakt), mesos: geldigeMesos(rooster).map((meso) => ({ naam: String(meso.naam),
+    // metTheorie: dit plan kent theorie (versie van 03-12-2026). Een plan van daarvoor heeft geen theorie, ook als het rooster die wel had.
+    return { gemaakt: tekst(rooster.gemaakt), metTheorie: true, mesos: geldigeMesos(rooster).map((meso) => ({ naam: String(meso.naam),
       weken: meso.weken.map((week) => ({ wk: String(week.wk), lessen: lessenVan(meso, week) })) })) };
   }
 
@@ -972,10 +1022,11 @@ button.dlesweg:hover{color:var(--ink)}
     return /^\d{1,4}$/.test(s) ? Number(s) : null;
   }
 
-  /** Controleert wat de marinier invult. Geeft { ok, waarde } of { ok: false, melding }. */
-  function valideerInvoer(invoer) {
+  /** Controleert wat de marinier invult. Bij theorie alleen gedaan/niet. Geeft { ok, waarde } of { ok: false, melding }. */
+  function valideerInvoer(invoer, isTheorie) {
     if (invoer.status === STATUS_NIET) return { ok: true, waarde: { status: STATUS_NIET, zwaarte: null, minuten: null } };
     if (invoer.status !== STATUS_GEDAAN) return { ok: false, melding: "Kies eerst 'Gedaan' of 'Niet gedaan'." };
+    if (isTheorie) return { ok: true, waarde: { status: STATUS_GEDAAN, zwaarte: null, minuten: null } };
     const zwaarte = geheelGetal(invoer.zwaarte);
     if (zwaarte === null || zwaarte < MIN_ZWAARTE || zwaarte > MAX_ZWAARTE) return { ok: false, melding: "Kies een zwaarte van 1 tot 10." };
     const minuten = geheelGetal(invoer.minuten);
@@ -1003,17 +1054,22 @@ button.dlesweg:hover{color:var(--ink)}
   const metVnr = (log, vnr) => ({ ...log, vnr });
   const metBus = (log, publiek, gemaakt) => ({ ...log, bus: { publiek, gemaakt: tekst(gemaakt) } });
   const afstandVan = (regel) => (regel && regel.fit && typeof regel.fit.afstandM === "number" ? regel.fit.afstandM : 0);
-  const belastingVan = (regel) => (regel && regel.status === STATUS_GEDAAN ? regel.zwaarte * regel.minuten : 0);
+  const belastingVan = (regel) => (regel && regel.status === STATUS_GEDAAN && regel.zwaarte && regel.minuten ? regel.zwaarte * regel.minuten : 0);
 
   /** Totalen van een week. Belasting = zwaarte x minuten, opgeteld. */
+  // Ring en "gedaan" tellen alleen lessen; theorie is een eigen lijn (theorieGepland/theorieGedaan), zonder belasting.
   function weekTotaal(items) {
-    const gepland = items.filter((i) => i.nr && !i.isVervallen);
-    const gedaan = items.filter((i) => i.log && i.log.status === STATUS_GEDAAN);
+    const isGedaan = (i) => i.log && i.log.status === STATUS_GEDAAN;
+    const gepland = items.filter((i) => i.nr && !i.isVervallen && !i.isTheorie);
+    const theorie = items.filter((i) => i.nr && !i.isVervallen && i.isTheorie);
+    const gedaan = items.filter((i) => isGedaan(i) && !i.isTheorie);
     return {
       gepland: gepland.length,
-      gedaan: gepland.filter((i) => i.log && i.log.status === STATUS_GEDAAN).length,
+      gedaan: gepland.filter(isGedaan).length,
+      theorieGepland: theorie.length,
+      theorieGedaan: theorie.filter(isGedaan).length,
       vervallenGedaan: gedaan.filter((i) => i.isVervallen).length,   // niet in de ring, wel in minuten en belasting
-      minuten: gedaan.reduce((som, i) => som + i.log.minuten, 0),
+      minuten: gedaan.reduce((som, i) => som + (i.log.minuten || 0), 0),
       belasting: gedaan.reduce((som, i) => som + belastingVan(i.log), 0),
       afstandM: gedaan.reduce((som, i) => som + afstandVan(i.log), 0)
     };
@@ -1027,8 +1083,40 @@ button.dlesweg:hover{color:var(--ink)}
     });
   }
 
+  /* ---------- agenda: datums uit de planner ---------- */
+  // Een week uit de planner heeft `datum`: de maandag als "JJJJ-MM-DD". Roosters uit het FTS-overzicht hebben geen datums.
+  const DATUM = /^\d{4}-\d{2}-\d{2}$/;
+  const DAG_MS = 864e5;
+  /** Alleen een echte kalenderdatum ("2027-02-30" en "9999-99-99" niet). */
+  function isGeldigeDatum(v) {
+    if (typeof v !== "string" || !DATUM.test(v)) return false;
+    const ms = Date.parse(v + "T00:00:00Z");
+    return !Number.isNaN(ms) && new Date(ms).toISOString().slice(0, 10) === v;
+  }
+  const maandagMs = (week) => (week && isGeldigeDatum(week.datum) ? Date.parse(week.datum + "T00:00:00Z") : null);
+  /** Datum van een dag in de week als "JJJJ-MM-DD", of null zonder datum. */
+  function dagDatum(week, dag) {
+    const ms = maandagMs(week);
+    return ms === null ? null : new Date(ms + dag * DAG_MS).toISOString().slice(0, 10);
+  }
+  const MAANDEN = ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];
+  /** "2027-01-04" -> "4 jan". */
+  const datumKort = (iso) => (DATUM.test(String(iso)) ? Number(iso.slice(8, 10)) + " " + MAANDEN[Number(iso.slice(5, 7)) - 1] : "");
+  /** Datum van vandaag op dit toestel als "JJJJ-MM-DD" (eigen tijdzone). */
+  const vandaagIso = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  /** De week waarin `vandaag` ("JJJJ-MM-DD") valt: { meso, week } of null. */
+  function lopendeWeek(rooster, vandaag) {
+    const nu = DATUM.test(String(vandaag)) ? Date.parse(vandaag + "T00:00:00Z") : NaN;
+    if (Number.isNaN(nu)) return null;
+    for (const meso of geldigeMesos(rooster)) for (const week of meso.weken) {
+      const ms = maandagMs(week);
+      if (ms !== null && nu >= ms && nu < ms + 7 * DAG_MS) return { meso, week };
+    }
+    return null;
+  }
+
   const api = Object.freeze({
-    LogFout, RoosterFout, controleerRooster, STATUS_GEDAAN, STATUS_NIET, MIN_ZWAARTE, MAX_ZWAARTE, MAX_MINUTEN,
+    LogFout, THEORIE_NR, isTheorieNr, dagDatum, lopendeWeek, datumKort, vandaagIso, theorieVan, RoosterFout, controleerRooster, STATUS_GEDAAN, STATUS_NIET, MIN_ZWAARTE, MAX_ZWAARTE, MAX_MINUTEN,
     leegLog, controleerLog, planVan, geldigeMesos, dagNamen, weekItems, valideerInvoer, metLog, zonderLog, metKeuze, metMaxHs, metVnr, metBus, belastingVan, weekTotaal, mesoTrend
   });
   if (typeof module !== "undefined" && module.exports) module.exports = api;
@@ -1159,6 +1247,257 @@ button.dlesweg:hover{color:var(--ink)}
 
 "use strict";
 /*
+ * Testuitslag: testwaarden bij de testlessen (1.00 looptest 200/600/1000 m, 1.00b 5 km, 5.00 bench/deadlift/pull-ups).
+ * De instructeur vult ze in op de tablet (Les), de marinier op zijn telefoon (lesscherm). Op het dashboard tellen de
+ * waarden van de tablet meteen; die van de marinier pas na Akkoord. "Naar Excel" maakt een .csv voor de macro
+ * "Testuitslagen inlezen" (INVOER). De doeltijden veranderen pas na een nieuwe export en een nieuw groepsbestand.
+ * Functies wijzigen hun invoer niet.
+ */
+(function (root) {
+  const VELDEN = Object.freeze({
+    t200: Object.freeze({ label: "200 m", soort: "tijd", grens: [20, 120] }),
+    t600: Object.freeze({ label: "600 m", soort: "tijd", grens: [70, 400] }),
+    t1000: Object.freeze({ label: "1000 m", soort: "tijd", grens: [120, 600] }),
+    t5000: Object.freeze({ label: "5 km", soort: "tijd", grens: [840, 3600] }),
+    benchKg: Object.freeze({ label: "Bench press kg", soort: "kg", grens: [10, 300] }),
+    benchReps: Object.freeze({ label: "Bench press herhalingen", soort: "aantal", grens: [1, 20] }),
+    dlKg: Object.freeze({ label: "Deadlift kg", soort: "kg", grens: [10, 400] }),
+    dlReps: Object.freeze({ label: "Deadlift herhalingen", soort: "aantal", grens: [1, 20] }),
+    pullups: Object.freeze({ label: "Pull-ups", soort: "aantal", grens: [0, 60] })
+  });
+  // Lesnummer (zoals in het FTS-overzicht) -> velden. 1.00b staat (nog) niet in het FTS-overzicht.
+  const TESTLESSEN = Object.freeze({ "1.00": Object.freeze(["t200", "t600", "t1000"]), "1.00b": Object.freeze(["t5000"]),
+    "5.00": Object.freeze(["benchKg", "benchReps", "dlKg", "dlReps", "pullups"]) });
+  // Kg en herhalingen horen bij elkaar (1RM = kg x (1 + reps/30)): allebei of geen van beide, en samen de nieuwste.
+  const PAREN = Object.freeze([Object.freeze(["benchKg", "benchReps"]), Object.freeze(["dlKg", "dlReps"])]);
+  const VOLGORDE = Object.freeze(["t200", "t600", "t1000", "t5000", "benchKg", "benchReps", "dlKg", "dlReps", "pullups"]);
+  // Groepen die samen gekozen worden voor Excel: een paar, of één los veld.
+  const DELEN = Object.freeze([["t200"], ["t600"], ["t1000"], ["t5000"], ...PAREN, ["pullups"]]);
+  const MAX_PERSONEN = 200;     // per les, zoals Les.MAX_AANWEZIG
+  const MAX_ZELF = 50;          // testregels in één logbestand
+  const MAX_BESLUITEN = 5000;
+  const VNR_PATROON = /^\d{3,10}$/;
+  const CSV_KOP = "COMBATREADY testuitslagen";
+  const CSV_KOLOMMEN = Object.freeze(["vnr", "testdatum", "200m", "600m", "1000m", "5km", "bench_kg", "bench_reps", "dl_kg", "dl_reps", "pullups"]);
+  const STATUS = Object.freeze({ GEZIEN: "gezien", WACHT: "wacht", AKKOORD: "akkoord", GEWEIGERD: "geweigerd" });
+
+  class TestFout extends Error {
+    constructor(melding) { super(melding); this.name = "TestFout"; }
+  }
+  const heeft = (o, k) => Boolean(o) && typeof o === "object" && Object.prototype.hasOwnProperty.call(o, k);
+  const tekst = (v, max) => String(v === undefined || v === null ? "" : v).slice(0, max);
+  const natuurlijk = (a, b) => String(a).localeCompare(String(b), "nl", { numeric: true });
+  const tweeCijfers = (n) => String(n).padStart(2, "0");
+
+  /** Velden van een testles, of null als het geen testles is. */
+  function veldenVan(nr) {
+    const n = tekst(nr, 10).trim().toLowerCase();
+    const k = Object.keys(TESTLESSEN).find((x) => x.toLowerCase() === n);
+    return k ? TESTLESSEN[k] : null;
+  }
+  const isTestles = (nr) => veldenVan(nr) !== null;
+
+  const mmss = (s) => Math.floor(s / 60) + ":" + tweeCijfers(s % 60);
+  /** "3:08" (ook "3.08" of "3,08": het cijferklavier van een telefoon heeft geen dubbele punt) of "45" (seconden) -> seconden. */
+  function leesTijd(v) {
+    const t = tekst(v, 12).trim();
+    let m = /^(\d{1,2})[:.,]([0-5]\d)$/.exec(t);
+    if (m) return Number(m[1]) * 60 + Number(m[2]);
+    m = /^(\d{1,3})$/.exec(t);
+    return m ? Number(m[1]) : null;
+  }
+  function leesKg(v) {
+    const t = tekst(v, 12).trim();
+    if (!/^\d{1,3}(?:[.,]\d)?$/.test(t)) return null;   // hooguit één decimaal: 102,5
+    return Number(t.replace(",", "."));
+  }
+  const leesAantal = (v) => { const t = tekst(v, 6).trim(); return /^\d{1,2}$/.test(t) ? Number(t) : null; };
+
+  /** Waarde voor op het scherm of in het invulveld. */
+  function waardeTekst(veld, w) {
+    const s = VELDEN[veld].soort;
+    if (s === "tijd") return mmss(w);
+    if (s === "kg") return String(w).replace(".", ",");
+    return String(w);
+  }
+  function grensTekst(veld) {
+    const { soort, grens } = VELDEN[veld];
+    return soort === "tijd" ? mmss(grens[0]) + " tot " + mmss(grens[1]) : grens[0] + " tot " + grens[1];
+  }
+  const isGeldig = (veld, w) => {
+    const { soort, grens } = VELDEN[veld];
+    const isGetal = typeof w === "number" && isFinite(w) && w >= grens[0] && w <= grens[1];
+    if (!isGetal) return false;
+    return soort === "kg" ? Math.round(w * 10) === w * 10 : Number.isInteger(w);
+  };
+  function controleerParen(w) {
+    for (const [kg, reps] of PAREN) {
+      if (heeft(w, kg) !== heeft(w, reps)) throw new TestFout(VELDEN[kg].label.replace(" kg", "") + ": vul kg en herhalingen allebei in.");
+    }
+    return w;
+  }
+
+  /**
+   * Invoer van het scherm (veld -> tekst) naar waarden. Leeg = niets ingevuld (null).
+   * Gooit TestFout met een melding die zegt welk veld en wat mag.
+   */
+  function leesInvoer(nr, invoer) {
+    const velden = veldenVan(nr);
+    if (!velden) throw new TestFout("Dit is geen testles.");
+    const uit = {};
+    for (const veld of velden) {
+      const t = tekst(heeft(invoer, veld) ? invoer[veld] : "", 20).trim();
+      if (!t) continue;
+      const soort = VELDEN[veld].soort;
+      const w = soort === "tijd" ? leesTijd(t) : soort === "kg" ? leesKg(t) : leesAantal(t);
+      if (w === null || !isGeldig(veld, w)) {
+        throw new TestFout(VELDEN[veld].label + ": " + (soort === "tijd" ? "tijd als m:ss of in seconden, " : soort === "kg" ? "kg (bijv. 102,5), " : "") + grensTekst(veld) + ".");
+      }
+      uit[veld] = w;
+    }
+    return Object.keys(uit).length ? controleerParen(uit) : null;
+  }
+
+  /** Waarden uit een bestand: alleen de velden van die testles, binnen de grenzen, minstens één. */
+  function controleerWaarden(nr, w) {
+    const velden = veldenVan(nr);
+    if (!velden || !w || typeof w !== "object" || Array.isArray(w)) throw new TestFout("Testuitslag met een onbekende opbouw.");
+    const sleutels = Object.keys(w);
+    if (!sleutels.length || sleutels.some((k) => !velden.includes(k) || !isGeldig(k, w[k]))) throw new TestFout("Testuitslag met een onbekende opbouw.");
+    return controleerParen(Object.fromEntries(velden.filter((k) => heeft(w, k)).map((k) => [k, w[k]])));
+  }
+
+  /** Tablet: { vnr: waarden } bij een les; alleen aanwezigen. Geeft een schone kopie of gooit TestFout. */
+  function controleerTesten(nr, testen, aanwezig) {
+    if (!testen || typeof testen !== "object" || Array.isArray(testen)) throw new TestFout("Testuitslagen met een onbekende opbouw.");
+    const vnrs = Object.keys(testen);
+    if (vnrs.length > MAX_PERSONEN || vnrs.some((v) => !VNR_PATROON.test(v) || !aanwezig.includes(v))) throw new TestFout("Testuitslagen met een onbekende opbouw.");
+    return Object.fromEntries(vnrs.sort(natuurlijk).map((v) => [v, controleerWaarden(nr, testen[v])]));
+  }
+
+  const VROEGSTE_DATUM = Date.parse("2020-01-01T00:00:00Z");
+  const MAX_VOORUIT_MS = 24 * 3600 * 1000;   // zelfde speling als bij het logbestand
+  const ISO_TIJD = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/;
+  /** Datum zoals de app hem maakt (toISOString), vanaf 2020 en hooguit 24 uur vooruit. */
+  const isTestDatum = (d, nu) => typeof d === "string" && ISO_TIJD.test(d) && Date.parse(d) >= VROEGSTE_DATUM && Date.parse(d) <= nu + MAX_VOORUIT_MS;
+
+  /**
+   * Marinier: testregels in het logbestand [{ meso, wk, dag, nr, datum, waarden }]. `nu` = tijd van inlezen (ms).
+   * Elke les hooguit één keer; datum zoals de app hem maakt.
+   */
+  function controleerZelf(lijst, nu) {
+    if (!Array.isArray(lijst) || lijst.length > MAX_ZELF) throw new TestFout("Testuitslagen met een onbekende opbouw.");
+    const tijd = typeof nu === "number" && isFinite(nu) ? nu : Date.now();
+    const gezien = new Set();
+    return lijst.map((r) => {
+      const isBasis = r && typeof r === "object" && typeof r.meso === "string" && typeof r.wk === "string" && Number.isInteger(r.dag)
+        && r.dag >= 0 && r.dag <= 6 && typeof r.nr === "string" && isTestDatum(r.datum, tijd);
+      if (!isBasis) throw new TestFout("Testuitslagen met een onbekende opbouw.");
+      const plek = JSON.stringify([r.meso, r.wk, r.dag, r.nr]);
+      if (gezien.has(plek)) throw new TestFout("Testuitslagen met een onbekende opbouw.");
+      gezien.add(plek);
+      return { meso: tekst(r.meso, 60), wk: tekst(r.wk, 10), dag: r.dag, nr: tekst(r.nr, 10), datum: r.datum, waarden: controleerWaarden(r.nr, r.waarden) };
+    });
+  }
+
+  /** Korte tekst: "200 m 0:31 · 600 m 1:55" / "Bench press 100 kg × 3 · Pull-ups 12". */
+  function samenvatting(w) {
+    const delen = [];
+    for (const veld of VOLGORDE) {
+      if (!heeft(w, veld)) continue;
+      if (veld === "benchKg") delen.push("Bench press " + waardeTekst(veld, w.benchKg) + " kg × " + w.benchReps);
+      else if (veld === "dlKg") delen.push("Deadlift " + waardeTekst(veld, w.dlKg) + " kg × " + w.dlReps);
+      else if (veld !== "benchReps" && veld !== "dlReps") delen.push(VELDEN[veld].label + " " + waardeTekst(veld, w[veld]));
+    }
+    return delen.join(" · ");
+  }
+
+  /* ---------- dashboard: welke waarden tellen ---------- */
+  const gesorteerd = (w) => VOLGORDE.filter((k) => heeft(w, k)).map((k) => [k, w[k]]);
+  /** Sleutel van één testregel; met datum en waarden erin, zodat een gewijzigde uitslag opnieuw beoordeeld moet worden. */
+  const sleutelVan = (r) => JSON.stringify([r.bron, r.vnr, r.herkomst, r.nr, r.datum, gesorteerd(r.waarden)]);
+
+  /**
+   * Alle testregels van een groep. `lessen`: gecontroleerde lessen van de tablet (met `testen`); `inhouden`: logbestanden
+   * (nieuwste per V-nummer, met `testen`); `besluiten`: { sleutel: "akkoord" | "geweigerd" }.
+   * Geeft [{ sleutel, vnr, nr, datum, bron: "tablet"|"zelf", les, waarden, status }], nieuwste eerst.
+   */
+  function regels(lessen, inhouden, besluiten) {
+    const b = besluiten && typeof besluiten === "object" ? besluiten : {};
+    const uit = [];
+    for (const l of lessen || []) {
+      if (!l.testen) continue;
+      for (const [vnr, waarden] of Object.entries(l.testen)) {
+        const r = { bron: "tablet", vnr, herkomst: l.id, nr: l.les.nr, datum: l.gemaakt, les: l.les.naam, waarden };
+        uit.push({ ...r, sleutel: sleutelVan(r), status: STATUS.GEZIEN });
+      }
+    }
+    for (const i of inhouden || []) {
+      for (const t of i.testen || []) {
+        const r = { bron: "zelf", vnr: i.vnr, herkomst: [t.meso, t.wk, t.dag], nr: t.nr, datum: t.datum, les: "Les " + t.nr + " · " + t.meso + " wk " + t.wk, waarden: t.waarden };
+        const s = sleutelVan(r);
+        uit.push({ ...r, sleutel: s, status: heeft(b, s) && (b[s] === STATUS.AKKOORD || b[s] === STATUS.GEWEIGERD) ? b[s] : STATUS.WACHT });
+      }
+    }
+    return uit.sort((x, y) => Date.parse(y.datum) - Date.parse(x.datum) || natuurlijk(x.vnr, y.vnr));
+  }
+  const telt = (r) => r.status === STATUS.GEZIEN || r.status === STATUS.AKKOORD;
+
+  /** Lokale datum "jjjj-mm-dd" van een ISO-tijd. */
+  const datumVan = (iso) => { const d = new Date(iso); return d.getFullYear() + "-" + tweeCijfers(d.getMonth() + 1) + "-" + tweeCijfers(d.getDate()); };
+
+  /**
+   * Per V-nummer de waarden voor Excel: van ALLE regels die tellen per veld (of paar) de nieuwste.
+   * Met `alGehad` (Set van sleutels die al in een Excel-bestand stonden) alleen de delen waarvan de nieuwste nog niet
+   * in Excel stond; een oudere uitslag die later akkoord krijgt, vervangt zo nooit een nieuwere die al in Excel staat.
+   * Testdatum = de nieuwste datum van wat meegaat. Geeft [{ vnr, testdatum, waarden, sleutels }]; sleutels = alle regels
+   * die tellen bij dat V-nummer (ook een oudere die door een nieuwere is vervangen), zodat ze daarna niet meer als nieuw gelden.
+   */
+  function voorExcel(alle, alGehad) {
+    const gehad = alGehad instanceof Set ? alGehad : null;
+    const perVnr = new Map();
+    for (const r of alle.filter(telt)) perVnr.set(r.vnr, [...(perVnr.get(r.vnr) || []), r]);
+    const uit = [];
+    for (const [vnr, lijst] of [...perVnr.entries()].sort((a, b) => natuurlijk(a[0], b[0]))) {
+      const waarden = {};
+      let nieuwste = 0;
+      for (const deel of DELEN) {
+        const r = lijst.filter((x) => heeft(x.waarden, deel[0])).sort((a, b) => Date.parse(b.datum) - Date.parse(a.datum))[0];
+        if (!r || (gehad && gehad.has(r.sleutel))) continue;
+        for (const k of deel) waarden[k] = r.waarden[k];
+        nieuwste = Math.max(nieuwste, Date.parse(r.datum));
+      }
+      if (Object.keys(waarden).length) uit.push({ vnr, testdatum: datumVan(new Date(nieuwste).toISOString()), waarden, sleutels: lijst.map((x) => x.sleutel) });
+    }
+    return uit;
+  }
+  /** Sleutels van regels die tellen en nog niet in een Excel-bestand stonden (ook als ze door een nieuwere vervangen zijn). */
+  const nogNietInExcel = (alle, alGehad) => alle.filter((r) => telt(r) && !alGehad.has(r.sleutel)).map((r) => r.sleutel);
+
+  /** Tekst van het .csv-bestand voor de Excel-macro. Tijden m:ss, kg met een punt, datum jjjj-mm-dd. */
+  function csv(rijen, code, nu) {
+    const cel = (w, veld) => (heeft(w, veld) ? (VELDEN[veld].soort === "tijd" ? mmss(w[veld]) : String(w[veld])) : "");
+    const regelsTekst = rijen.map((r) => [r.vnr, r.testdatum, ...VOLGORDE.map((v) => cel(r.waarden, v))].join(";"));
+    return [CSV_KOP + ";1;" + tekst(code, 10) + ";" + (nu || new Date()).toISOString(), CSV_KOLOMMEN.join(";"), ...regelsTekst].join("\r\n") + "\r\n";
+  }
+
+  /** Bewaarde besluiten en wat al naar Excel ging, gecontroleerd. */
+  function controleerBesluiten(x) {
+    const b = x && typeof x === "object" && x.besluiten && typeof x.besluiten === "object" && !Array.isArray(x.besluiten) ? x.besluiten : {};
+    const schoon = Object.fromEntries(Object.entries(b).filter(([, w]) => w === STATUS.AKKOORD || w === STATUS.GEWEIGERD).slice(0, MAX_BESLUITEN));
+    const naarExcel = Array.isArray(x && x.naarExcel) ? x.naarExcel.filter((s) => typeof s === "string").slice(-MAX_BESLUITEN) : [];
+    return { besluiten: schoon, naarExcel };
+  }
+
+  const api = Object.freeze({ VELDEN, TESTLESSEN, PAREN, VOLGORDE, STATUS, MAX_ZELF, CSV_KOP, CSV_KOLOMMEN, TestFout,
+    veldenVan, isTestles, leesTijd, leesInvoer, waardeTekst, grensTekst, controleerWaarden, controleerTesten, controleerZelf,
+    samenvatting, regels, telt, voorExcel, nogNietInExcel, isTestDatum, csv, controleerBesluiten, mmss });
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.Testuitslag = api;
+})(typeof globalThis !== "undefined" ? globalThis : this);
+
+"use strict";
+/*
  * Overzicht: wat de marinier inlevert en wat Beheer daarvan laat zien.
  * Het logbestand bevat per les alleen: gedaan/niet, zwaarte en duur.
  * Niets uit het horloge. Functies wijzigen hun invoer niet.
@@ -1187,18 +1526,90 @@ button.dlesweg:hover{color:var(--ink)}
       status: isGedaan ? STATUS_GEDAAN : STATUS_NIET, zwaarte: isGedaan ? e.zwaarte : null, minuten: isGedaan ? e.minuten : null };
   }
 
+  // Theorie (middag, uit de planner) heeft lesnummer "T" en geen zwaarte of minuten. Het staat in een eigen veld `theorie`,
+  // zodat een oudere versie van Beheer het logbestand nog steeds aanneemt (die kent alleen `regels` en negeert de rest).
+  const THEORIE_NR = "T";
+  const MAX_THEORIE = 1000;
+  const isTheorie = (r) => r.nr === THEORIE_NR;
+  /** Tekst achter de les in Logs en dashboard als een regel niet (meer) in het plan staat. */
+  const vervallenTekst = (r) => (r.isOudPlan ? " · lees het rooster opnieuw in" : r.isVervallen ? " · vervallen in het rooster" : "");
+
   /** Marinier: maakt de inhoud van het logbestand uit het logboek. */
-  function maakInhoud(log, code, vnr, gemaaktIso) {
-    return { formaat: FORMAAT_INHOUD, versie: 1, code: String(code || ""), vnr, gemaakt: gemaaktIso, regels: Object.values(log.items).map(regelVan) };
+  /**
+   * `roosterGemaakt`: datum van het rooster op de telefoon ("dd-mm-jjjj uu:mm"). Gaat mee zodat Logs en dashboard zien
+   * wie nog met een ouder rooster werkt. Oudere Beheer-versies negeren het veld.
+   */
+  function maakInhoud(log, code, vnr, gemaaktIso, roosterGemaakt) {
+    const alle = Object.values(log.items).map(regelVan);
+    const theorie = alle.filter(isTheorie).map((r) => ({ ...r, zwaarte: null, minuten: null }));
+    const rooster = roosterVolgorde(roosterGemaakt) ? { rooster: String(roosterGemaakt).slice(0, MAX_DATUMTEKST) } : {};
+    const testen = testenVan(log);
+    return { formaat: FORMAAT_INHOUD, versie: 1, code: String(code || ""), vnr, gemaakt: gemaaktIso, regels: alle.filter((r) => !isTheorie(r)), ...(theorie.length ? { theorie } : {}), ...rooster,
+      ...(testen.length ? { testen } : {}) };
+  }
+
+  // Eigen testuitslagen van de marinier (testlessen 1.00, 1.00b, 5.00) staan in een eigen veld `testen`, met de datum van invullen.
+  // Oudere Beheer-versies negeren het veld. Op het dashboard tellen ze pas na Akkoord van de instructeur.
+  const testModule = () => root.Testuitslag || (typeof require === "function" ? require("./testuitslag.js") : null);
+  function testenVan(log) {
+    const T = testModule();
+    if (!T) return [];
+    const uit = [];
+    for (const e of Object.values(log.items)) {
+      if (!e || e.status !== STATUS_GEDAAN || !e.test || !T.isTestles(e.nr) || !T.isTestDatum(e.gewijzigd, Date.now())) continue;
+      try { uit.push({ meso: tekst(e.meso, 60), wk: tekst(e.wk, 10), dag: e.dag, nr: tekst(e.nr, 10), datum: tekst(e.gewijzigd, 40), waarden: T.controleerWaarden(e.nr, e.test) }); }
+      catch (_) { /* onbruikbare waarde: niet meesturen */ }
+    }
+    return uit.slice(0, T.MAX_ZELF);
+  }
+
+  // Roosterdatum zoals in de bestanden ("dd-mm-jjjj" met eventueel " uu:mm") als sorteerbare tekst, of null.
+  const MAX_DATUMTEKST = 40, MIN_JAAR = 2020;
+  function roosterVolgorde(gemaakt) {
+    if (typeof gemaakt !== "string" || gemaakt.length > MAX_DATUMTEKST) return null;
+    // Precies "dd-mm-jjjj" of "dd-mm-jjjj uu:mm", een echte datum en tijd, en niet verder dan volgend jaar (geen 2099).
+    const m = /^(\d\d)-(\d\d)-(\d{4})(?: (\d\d):(\d\d))?$/.exec(gemaakt);
+    if (!m) return null;
+    const [d, mnd, j, u, min] = [m[1], m[2], m[3], m[4] || "00", m[5] || "00"].map(Number);
+    const echt = new Date(Date.UTC(j, mnd - 1, d));
+    const isEcht = echt.getUTCFullYear() === j && echt.getUTCMonth() === mnd - 1 && echt.getUTCDate() === d && u < 24 && min < 60;
+    if (!isEcht || j < MIN_JAAR || j > new Date().getFullYear() + 1) return null;
+    return m[3] + m[2] + m[1] + (m[4] || "00") + (m[5] || "00");
+  }
+  /**
+   * Werkt deze marinier met een ouder rooster dan het rooster op deze pc? true/false, of null als het niet te zeggen is
+   * (logbestand van een oudere app zonder roosterdatum, of geen rooster op de pc).
+   */
+  function isOudRooster(inhoud, plan) {
+    const van = roosterVolgorde(inhoud && inhoud.rooster), pc = roosterVolgorde(plan && plan.gemaakt);
+    return van && pc ? van < pc : null;
+  }
+  /**
+   * Is het rooster op deze pc ouder dan dat van de mariniers? Geeft { aantal, nieuwste } (mariniers met een nieuwer rooster,
+   * nieuwste roosterdatum) of null. Ook als er theorie gelogd is terwijl het bewaarde plan van vóór de theorie is.
+   */
+  function pcRoosterOuder(inhouden, plan) {
+    if (!plan) return null;
+    const pc = roosterVolgorde(plan.gemaakt);
+    const nieuwer = pc ? inhouden.filter((i) => (roosterVolgorde(i.rooster) || "") > pc) : [];
+    const theorieZonderPlan = !plan.metTheorie && inhouden.some((i) => i.regels.some(isTheorie));
+    if (!nieuwer.length && !theorieZonderPlan) return null;
+    const nieuwste = nieuwer.map((i) => i.rooster).sort((a, b) => (roosterVolgorde(a) < roosterVolgorde(b) ? 1 : -1))[0] || "";
+    return { aantal: nieuwer.length, nieuwste };
   }
 
   const isGeheel = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
   function controleerRegel(r) {
     const isBasis = r && typeof r === "object" && typeof r.meso === "string" && typeof r.wk === "string" && isGeheel(r.dag, 0, 6) && typeof r.nr === "string";
-    if (!isBasis) return null;
+    if (!isBasis || isTheorie(r)) return null;   // theorie hoort in het veld `theorie`
     if (r.status === STATUS_NIET) return { ...regelVan(r), zwaarte: null, minuten: null };
     if (r.status !== STATUS_GEDAAN || !isGeheel(r.zwaarte, 1, 10) || !isGeheel(r.minuten, 1, MAX_MINUTEN)) return null;
     return regelVan(r);
+  }
+  function controleerTheorie(r) {
+    const isBasis = r && typeof r === "object" && typeof r.meso === "string" && typeof r.wk === "string" && isGeheel(r.dag, 0, 6) && r.nr === THEORIE_NR;
+    if (!isBasis || (r.status !== STATUS_GEDAAN && r.status !== STATUS_NIET)) return null;
+    return { ...regelVan(r), zwaarte: null, minuten: null };
   }
 
   /** Beheer: controleert een ontsleuteld logbestand. Vreemde invoer wordt geweigerd, niet gerepareerd. `nuMs` is de tijd van nu. */
@@ -1209,11 +1620,20 @@ button.dlesweg:hover{color:var(--ink)}
     const vnr = geldigVnr(x.vnr);
     if (!vnr || Number.isNaN(Date.parse(x.gemaakt))) throw new OverzichtFout("Dit logbestand heeft een ongeldig V-nummer of een ongeldige datum.");
     if (typeof nuMs === "number" && Date.parse(x.gemaakt) > nuMs + MAX_VOORUIT_MS) throw new OverzichtFout("Dit logbestand heeft een datum in de toekomst. Zet de klok van de telefoon goed en lever opnieuw in.");
-    const regels = x.regels.map(controleerRegel);
+    if (x.theorie !== undefined && !(Array.isArray(x.theorie) && x.theorie.length <= MAX_THEORIE)) throw new OverzichtFout("Dit logbestand heeft een onbekende opbouw.");
+    const regels = [...x.regels.map(controleerRegel), ...(x.theorie || []).map(controleerTheorie)];
     if (regels.includes(null)) throw new OverzichtFout("Dit logbestand bevat ongeldige regels.");
     const lessen = new Set(regels.map((r) => JSON.stringify([r.meso, r.wk, r.dag, r.nr])));
     if (lessen.size !== regels.length) throw new OverzichtFout("Dit logbestand bevat dezelfde les meer dan één keer.");
-    return { code: String(x.code || ""), vnr, gemaakt: x.gemaakt, regels };
+    let testen = null;
+    if (x.testen !== undefined) {
+      const T = testModule();
+      try { testen = T ? T.controleerZelf(x.testen, typeof nuMs === "number" ? nuMs : Date.now()) : null; } catch (_) { throw new OverzichtFout("Dit logbestand bevat ongeldige testuitslagen."); }
+      // Een testuitslag hoort bij een les die in hetzelfde bestand als gedaan staat.
+      const gedaan = new Set(regels.filter((r) => r.zwaarte !== null).map((r) => JSON.stringify([r.meso, r.wk, r.dag, r.nr])));
+      if (testen && testen.some((t) => !gedaan.has(JSON.stringify([t.meso, t.wk, t.dag, t.nr])))) throw new OverzichtFout("Dit logbestand bevat ongeldige testuitslagen.");
+    }
+    return { code: String(x.code || ""), vnr, gemaakt: x.gemaakt, regels, ...(roosterVolgorde(x.rooster) ? { rooster: x.rooster } : {}), ...(testen && testen.length ? { testen } : {}) };
   }
 
   /** Per V-nummer telt alleen het nieuwste bestand. */
@@ -1233,7 +1653,7 @@ button.dlesweg:hover{color:var(--ink)}
     const isWeek = (w) => isObject(w) && typeof w.wk === "string" && Array.isArray(w.lessen) && w.lessen.every(isLes);
     const isMeso = (m) => isObject(m) && typeof m.naam === "string" && Array.isArray(m.weken) && m.weken.every(isWeek);
     if (!isObject(x) || !Array.isArray(x.mesos) || !x.mesos.every(isMeso)) throw new OverzichtFout("Dit rooster heeft een onbekende opbouw.");
-    return { gemaakt: tekst(x.gemaakt, 40), mesos: x.mesos.map((m) => ({ naam: tekst(m.naam, 60),
+    return { gemaakt: tekst(x.gemaakt, 40), metTheorie: x.metTheorie === true, mesos: x.mesos.map((m) => ({ naam: tekst(m.naam, 60),
       weken: m.weken.map((w) => ({ wk: tekst(w.wk, 10), lessen: w.lessen.map((l) => ({ dag: l.dag, nr: tekst(l.nr, 10), d: tekst(l.d, 60), les: tekst(l.les, 120) })) })) })) };
   }
   /** De geplande lessen van een week volgens het plan, of null als het plan die week niet kent. */
@@ -1251,9 +1671,29 @@ button.dlesweg:hover{color:var(--ink)}
     return [...mesos.entries()].sort((a, b) => natuurlijk(a[0], b[0])).map(([meso, weken]) => ({ meso, weken: [...weken].sort(natuurlijk) }));
   }
 
+  /**
+   * Totalen, lessen en theorie apart (besluit 03-12-2026: theorie is een eigen lijn, de lessen blijven de maatstaf).
+   * `gedaan`/`niet` alleen lessen; `belast` = gedane lessen (voor belasting per les); `theorieGedaan`/`theorieNiet` apart.
+   */
   function totaalVan(regels) {
-    const gedaan = regels.filter((r) => r.status === STATUS_GEDAAN);
-    return { gedaan: gedaan.length, niet: regels.length - gedaan.length, minuten: gedaan.reduce((s, r) => s + r.minuten, 0), belasting: gedaan.reduce((s, r) => s + r.zwaarte * r.minuten, 0) };
+    const lessen = regels.filter((r) => !isTheorie(r)), theorie = regels.filter(isTheorie);
+    const gedaan = lessen.filter((r) => r.status === STATUS_GEDAAN);
+    const theorieGedaan = theorie.filter((r) => r.status === STATUS_GEDAAN).length;
+    return { gedaan: gedaan.length, niet: lessen.length - gedaan.length, belast: gedaan.length,
+      minuten: gedaan.reduce((s, r) => s + r.minuten, 0), belasting: gedaan.reduce((s, r) => s + r.zwaarte * r.minuten, 0),
+      theorieGedaan, theorieNiet: theorie.length - theorieGedaan };
+  }
+  /** Heeft deze rij (uit totaalVan of weekOverzicht) iets gelogd, les of theorie? */
+  const heeftLog = (r) => r.gedaan + r.niet + (r.theorieGedaan || 0) + (r.theorieNiet || 0) > 0;
+  /** Gepland in het plan voor deze week, lessen en theorie apart; null als het plan de week niet kent. */
+  function geplandAantal(plan, meso, wk) {
+    const lessen = geplandeLessen(plan, meso, wk);
+    return lessen ? { lessen: lessen.filter((l) => !isTheorie(l)).length, theorie: lessen.filter(isTheorie).length } : null;
+  }
+  /** Gedaan van wat in het rooster staat (niet vervallen), lessen en theorie apart. `regels` uit weekRegels. */
+  function gedaanInRooster(regels) {
+    const telt = regels.filter((r) => r.status === STATUS_GEDAAN && !r.isVervallen);
+    return { lessen: telt.filter((r) => !isTheorie(r)).length, theorie: telt.filter(isTheorie).length };
   }
   const regelsVan = (inhoud, meso, wk) => inhoud.regels.filter((r) => r.meso === meso && r.wk === wk).sort((a, b) => a.dag - b.dag || natuurlijk(a.nr, b.nr));
 
@@ -1265,7 +1705,8 @@ button.dlesweg:hover{color:var(--ink)}
   function weekRegels(inhoud, meso, wk, plan) {
     const regels = regelsVan(inhoud, meso, wk), gepland = geplandeLessen(plan, meso, wk);
     if (!gepland) return regels.map((r) => ({ ...r, isVervallen: false }));
-    const gelogd = regels.map((r) => ({ ...r, isVervallen: !gepland.some((l) => isZelfdeLes(r, l)) }));
+    // Theorie bij een plan van vóór de theorie: niet echt vervallen; het scherm zegt dat het rooster opnieuw ingelezen moet worden.
+    const gelogd = regels.map((r) => ({ ...r, isVervallen: !gepland.some((l) => isZelfdeLes(r, l)), ...(isTheorie(r) && !plan.metTheorie ? { isOudPlan: true } : {}) }));
     const open = gepland.filter((l) => !regels.some((r) => isZelfdeLes(r, l)))
       .map((l) => ({ meso, wk, dag: l.dag, nr: l.nr, d: l.d, les: l.les, status: STATUS_OPEN, zwaarte: null, minuten: null, isVervallen: false }));
     return [...gelogd, ...open].sort((a, b) => a.dag - b.dag || natuurlijk(a.nr, b.nr));
@@ -1275,8 +1716,10 @@ button.dlesweg:hover{color:var(--ink)}
     const heeftPlan = geplandeLessen(plan, meso, wk) !== null;
     return inhouden.map((inhoud) => {
       const regels = weekRegels(inhoud, meso, wk, plan);
-      return { vnr: inhoud.vnr, gemaakt: inhoud.gemaakt, ...totaalVan(regels.filter((r) => r.status !== STATUS_OPEN)),
-        open: heeftPlan ? regels.filter((r) => r.status === STATUS_OPEN).length : null };
+      const open = regels.filter((r) => r.status === STATUS_OPEN);
+      return { vnr: inhoud.vnr, gemaakt: inhoud.gemaakt, rooster: inhoud.rooster || null, oudRooster: isOudRooster(inhoud, plan), ...totaalVan(regels.filter((r) => r.status !== STATUS_OPEN)),
+        open: heeftPlan ? open.filter((r) => !isTheorie(r)).length : null, theorieOpen: heeftPlan ? open.filter(isTheorie).length : null,
+        theorieInRooster: heeftPlan ? gedaanInRooster(regels).theorie : null };   // gedaan van gepland: alleen theorie die in het rooster staat (nooit "7/3")
     });
   }
   /** Belasting per week van één persoon binnen een meso. */
@@ -1284,7 +1727,7 @@ button.dlesweg:hover{color:var(--ink)}
     return weken.map((wk) => ({ wk, ...totaalVan(regelsVan(inhoud, meso, wk)) }));
   }
 
-  const api = Object.freeze({ OverzichtFout, FORMAAT_INHOUD, geldigVnr, maakInhoud, controleerInhoud, nieuwstePerPersoon, mesoWeken, weekOverzicht, weekRegels, controleerPlan, geplandeLessen, STATUS_OPEN, STATUS_GEDAAN, regelsVan, persoonTrend, totaalVan });
+  const api = Object.freeze({ OverzichtFout, isOudRooster, pcRoosterOuder, roosterVolgorde, FORMAAT_INHOUD, THEORIE_NR, vervallenTekst, isTheorie, heeftLog, geplandAantal, gedaanInRooster, geldigVnr, maakInhoud, controleerInhoud, nieuwstePerPersoon, mesoWeken, weekOverzicht, weekRegels, controleerPlan, geplandeLessen, STATUS_OPEN, STATUS_GEDAAN, regelsVan, persoonTrend, totaalVan });
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Overzicht = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
@@ -1318,6 +1761,10 @@ button.dlesweg:hover{color:var(--ink)}
   // Basis van het percentage bij hardlopen: OP = optimale prestatie op die afstand (zoals de Excel), AD = anaerobe drempel.
   // AD-tempo (100%) = het tempo dat de marinier volgens zijn 5 km-tijd 60 minuten voluit zou lopen (Riegel, zelfde exponent).
   // Bron: drempeltempo = tempo dat je 50-60 minuten volhoudt (RunnersConnect); besloten 20-11-2026.
+  // Korte afstanden (t/m 3 km) rekenen vanaf de dichtstbijzijnde testafstand (zoals de Excel, MPT_PERSOON B73-B75):
+  // t/m 350 m uit de 200m, t/m 750 m uit de 600m, daarboven uit de 1000m. Ontbreekt die, dan het gemiddelde 1000m-eq (B50).
+  const TOT_200_M = 350;
+  const TOT_600_M = 750;
   const BASISSEN = Object.freeze(["OP", "AD"]);
   const AD_SECONDEN = 3600;
 
@@ -1381,6 +1828,17 @@ button.dlesweg:hover{color:var(--ink)}
       les: { nr: tekst(les.nr, 10), d: tekst(les.d, 60), naam }, onderdelen: controleerOnderdelen(onderdelen), aanwezig: lijst };
   }
 
+  // Testuitslagen bij een testles (1.00, 1.00b, 5.00) gaan in een eigen veld `testen`; een oudere versie van het dashboard
+  // kent het veld niet en neemt de les gewoon aan (alleen de aanwezigheid).
+  const testModule = () => root.Testuitslag || (typeof require === "function" ? require("./testuitslag.js") : null);
+  /** Inhoud met testuitslagen { vnr: waarden } erbij; leeg = zonder veld. Gooit LesFout als er iets niet klopt. */
+  function metTesten(inhoud, testen) {
+    const T = testModule();
+    if (!testen || !Object.keys(testen).length) { const { testen: _weg, ...zonder } = inhoud; return zonder; }
+    try { return { ...inhoud, testen: T.controleerTesten(inhoud.les.nr, testen, inhoud.aanwezig) }; }
+    catch (e) { throw new LesFout(e.message); }
+  }
+
   /** Beheer/dashboard: controleert een ontsleutelde les. Vreemde invoer wordt geweigerd, niet gerepareerd. */
   function controleerInhoud(x, verwachteCode, nuMs) {
     const isGoed = x && typeof x === "object" && x.formaat === FORMAAT_INHOUD && x.versie === 1 && typeof x.id === "string" && ID_PATROON.test(x.id)
@@ -1390,8 +1848,12 @@ button.dlesweg:hover{color:var(--ink)}
     if (typeof nuMs === "number" && Date.parse(x.gemaakt) > nuMs + MAX_VOORUIT_MS) throw new LesFout("Deze les heeft een datum in de toekomst. Zet de klok van de tablet goed.");
     const aanwezig = controleerAanwezig(x.aanwezig);
     if (!aanwezig.length) throw new LesFout("Deze les heeft geen aanwezigen.");
-    return { code: String(x.code || ""), id: x.id, gemaakt: x.gemaakt, les: { nr: tekst(x.les.nr, 10), d: tekst(x.les.d, 60), naam: tekst(x.les.naam, 120) },
-      onderdelen: controleerOnderdelen(x.onderdelen), aanwezig };
+    const les = { nr: tekst(x.les.nr, 10), d: tekst(x.les.d, 60), naam: tekst(x.les.naam, 120) };
+    let testen = null;
+    if (x.testen !== undefined) {
+      try { testen = testModule().controleerTesten(les.nr, x.testen, aanwezig); } catch (e) { throw new LesFout("Deze les bevat ongeldige testuitslagen."); }
+    }
+    return { code: String(x.code || ""), id: x.id, gemaakt: x.gemaakt, les, onderdelen: controleerOnderdelen(x.onderdelen), aanwezig, ...(testen ? { testen } : {}) };
   }
 
   /** Controleert het omhulsel van een inleverbestand (de lessen zelf zijn elk apart versleuteld). */
@@ -1427,6 +1889,18 @@ button.dlesweg:hover{color:var(--ink)}
   const tijdTekst = (s) => (s < 3600 ? mmss(s) : Math.floor(s / 3600) + ":" + mmss(xmod(s, 3600)).padStart(5, "0"));
   const kgTekst = (x) => x.toLocaleString("nl-NL", { maximumFractionDigits: 1 });
 
+  const getalOfNull = (x) => (typeof x === "number" && isFinite(x) ? x : null);
+  /**
+   * 1000m-equivalent voor een korte afstand (t/m 3 km): uit de dichtstbijzijnde testafstand (b200, b600, b1000),
+   * anders het gemiddelde (b50). Oude groepsbestanden hebben alleen b50.
+   */
+  function kortBasis(waarden, m) {
+    if (!waarden) return null;
+    const eigen = m <= TOT_200_M ? waarden.b200 : m <= TOT_600_M ? waarden.b600 : waarden.b1000;
+    const b = getalOfNull(eigen);
+    return b !== null ? b : getalOfNull(waarden.b50);
+  }
+
   /** Looptijd in seconden voor afstand m op pct% van de 1000m-tijd b50 (zoals de tabel Trainingsafstanden). */
   const looptijd = (b50, m, pct) => xround(b50 * Math.pow(m / 1000, 1.06) * (100 / xround(pct, 6)), 0);
   /** AD-tempo in seconden per km uit de 5 km-tijd (seconden): het tempo voor 60 minuten voluit. */
@@ -1448,7 +1922,7 @@ button.dlesweg:hover{color:var(--ink)}
   function doelen(waarden, onderdelen) {
     const o = controleerOnderdelen(onderdelen);
     const getal = (x) => (typeof x === "number" && isFinite(x) ? x : null);
-    const basisVan = (m) => getal(waarden && (m >= VANAF_5KM_M ? waarden.b72 : waarden.b50));
+    const basisVan = (m) => (m >= VANAF_5KM_M ? getal(waarden && waarden.b72) : kortBasis(waarden, m));
     const rmVan = (naam) => { const k = waarden && (waarden.kracht || []).find((x) => x.naam === naam); return k && typeof k.rm === "number" ? k.rm : null; };
     return {
       loop: o.loop.map((r) => {
@@ -1470,7 +1944,7 @@ button.dlesweg:hover{color:var(--ink)}
     if (!waarden) return ["niet in het groepsbestand"];
     const heeft = (x) => typeof x === "number" && isFinite(x);
     const uit = [];
-    if (o.loop.some((r) => r.m < VANAF_5KM_M && r.basis !== "AD") && !heeft(waarden.b50)) uit.push("1000m-tijd");
+    if (o.loop.some((r) => r.m < VANAF_5KM_M && r.basis !== "AD" && kortBasis(waarden, r.m) === null)) uit.push("1000m-tijd");
     if (o.loop.some((r) => r.m >= VANAF_5KM_M || r.basis === "AD") && !heeft(waarden.b72)) uit.push("5 km-tijd");
     for (const r of o.kracht) { const k = (waarden.kracht || []).find((x) => x.naam === r.naam); if (!k || !heeft(k.rm)) uit.push("1RM " + r.naam); }
     return [...new Set(uit)];
@@ -1571,8 +2045,8 @@ button.dlesweg:hover{color:var(--ink)}
     return { loop: /hardlo|loop|interval/.test(d), kracht: /kracht/.test(d), speedmars: /speedmars/.test(d) };
   }
 
-  const api = Object.freeze({ VANAF_5KM_M, BASISSEN, adTempo, adLooptijd, tijdTekst, LesFout, FORMAAT_INHOUD, FORMAAT_UIT, MAX_REGELS, MAX_AANWEZIG, MAX_LESSEN, GRENZEN, geldigVnr, leesGetal,
-    controleerOnderdelen, controleerAanwezig, maakInhoud, controleerInhoud, controleerUit, maakUit, uniek, doelen, speedmarsDoel, omschrijving,
+  const api = Object.freeze({ VANAF_5KM_M, TOT_200_M, TOT_600_M, kortBasis, BASISSEN, adTempo, adLooptijd, tijdTekst, LesFout, FORMAAT_INHOUD, FORMAAT_UIT, MAX_REGELS, MAX_AANWEZIG, MAX_LESSEN, GRENZEN, geldigVnr, leesGetal,
+    controleerOnderdelen, controleerAanwezig, maakInhoud, metTesten, controleerInhoud, controleerUit, maakUit, uniek, doelen, speedmarsDoel, omschrijving,
     standaardOnderdelen, invoerSoort, voorstel, oefeningenUit, ontbreekt, looptijd, krachtKg, mmss });
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Les = api;
@@ -1612,7 +2086,11 @@ button.dlesweg:hover{color:var(--ink)}
    */
   function laatsteWeek(inhouden, plan, grootte) {
     const volgorde = mesoVolgorde(inhouden, plan);
-    const alle = inhouden.flatMap((i) => i.regels.map((r) => ({ ...r, vnr: i.vnr })));
+    // Lessen bepalen de week; theorie is een eigen lijn (besluit 03-12-2026). Heeft de groep alleen theorie gelogd,
+    // dan bepaalt de theorie de week (anders zou de groep als "geen logs" verschijnen).
+    const metVnr = (i) => i.regels.map((r) => ({ ...r, vnr: i.vnr }));
+    const lessen = inhouden.flatMap((i) => metVnr(i).filter((r) => !Overzicht.isTheorie(r)));
+    const alle = lessen.length ? lessen : inhouden.flatMap(metVnr);
     const inPlan = plan ? alle.filter((r) => staatInPlan(plan, r)) : [];
     const regels = inPlan.length ? inPlan : alle;
     if (!regels.length) return null;
@@ -1667,7 +2145,9 @@ button.dlesweg:hover{color:var(--ink)}
   const isVolgende = (a, b) => /^\d+$/.test(String(a)) && /^\d+$/.test(String(b)) && Number(b) === Number(a) + 1;
   const gemiddelde = (getallen) => (getallen.length ? Math.round(getallen.reduce((s, g) => s + g, 0) / getallen.length) : 0);
   /** Belasting per gedane les over een groep regels (som belasting / som gedane lessen); null als niemand iets deed. */
-  const perLesVan = (rijen) => { const n = rijen.reduce((s, r) => s + r.gedaan, 0); return n ? Math.round(rijen.reduce((s, r) => s + r.belasting, 0) / n) : null; };
+  // Per les: alleen lessen met zwaarte en minuten (theorie telt niet mee); `belast` ontbreekt in oudere rijen, dan gedaan.
+  const belastVan = (r) => (r.belast === undefined ? r.gedaan : r.belast);
+  const perLesVan = (rijen) => { const n = rijen.reduce((s, r) => s + belastVan(r), 0); return n ? Math.round(rijen.reduce((s, r) => s + r.belasting, 0) / n) : null; };
 
   const MAX_LEDEN = 500;
   /**
@@ -1695,18 +2175,20 @@ button.dlesweg:hover{color:var(--ink)}
     const nooitAchter = nooit.map((vnr) => ({ vnr, isNiets: true, isNooit: true, reden: "nog nooit iets ingeleverd" }));
     if (!week) return { code, leeg: true, personen: grootte, ingeleverd: 0, heeftLeden, achter: inhouden.length ? [] : nooitAchter, laatsteLog: laatsteLogVan(inhouden, nuMs, grootte) };
     const { meso, wk } = week;
-    const leegRij = (vnr) => ({ vnr, gedaan: 0, niet: 0, belasting: 0, minuten: 0, isNooit: true });
+    const leegRij = (vnr) => ({ vnr, gedaan: 0, niet: 0, belast: 0, belasting: 0, minuten: 0, theorieGedaan: 0, theorieNiet: 0, isNooit: true });
     const rijen = [...Overzicht.weekOverzicht(inhouden, meso, wk, plan), ...nooit.map(leegRij)];
-    const geplandeLessen = Overzicht.geplandeLessen(plan, meso, wk);
-    const gepland = geplandeLessen ? geplandeLessen.length : null;
-    const metLog = rijen.filter((r) => r.gedaan + r.niet > 0);
+    const aantal = Overzicht.geplandAantal(plan, meso, wk);
+    const gepland = aantal ? aantal.lessen : null, theorieGepland = aantal ? aantal.theorie : null;
+    const metLog = rijen.filter(Overzicht.heeftLog);
     // Gedaan tegenover gepland: alleen lessen die (nog) in het rooster staan. Een vervallen les telt wel in de belasting.
-    const gedaanGepland = new Map([...inhouden.map((i) => [i.vnr, Overzicht.weekRegels(i, meso, wk, plan).filter((r) => r.status === Overzicht.STATUS_GEDAAN && !r.isVervallen).length]),
-      ...nooit.map((v) => [v, 0])]);
+    // Theorie apart: telt niet voor Achter, wel zichtbaar.
+    const inRoosterVan = new Map([...inhouden.map((i) => [i.vnr, Overzicht.gedaanInRooster(Overzicht.weekRegels(i, meso, wk, plan))]),
+      ...nooit.map((v) => [v, { lessen: 0, theorie: 0 }])]);
+    const gedaanGepland = new Map([...inRoosterVan].map(([v, g]) => [v, g.lessen]));
     const achter = rijen
       .map((r) => {
         if (r.isNooit) return { vnr: r.vnr, isNiets: true, isNooit: true, reden: "nog nooit iets ingeleverd" };
-        if (r.gedaan + r.niet === 0) return { vnr: r.vnr, isNiets: true, reden: "niets ingeleverd voor deze week" };
+        if (!Overzicht.heeftLog(r)) return { vnr: r.vnr, isNiets: true, reden: "niets ingeleverd voor deze week" };
         const g = gedaanGepland.get(r.vnr);
         if (gepland && g < gepland * ACHTER_DEEL) return { vnr: r.vnr, isNiets: false, gedaan: g, gepland, reden: g + " van " + gepland + " gedaan" };
         return null;
@@ -1720,14 +2202,14 @@ button.dlesweg:hover{color:var(--ink)}
     // aansluitend: de week ervoor in de lijst is echt de vorige week (met rooster: volgende week in het rooster; zonder: weeknummer één lager).
     const metPlan = Boolean(plan && plan.mesos.some((m) => m.naam === meso));
     const trend = weken.map((w, i) => {
-      const perPersoon = Overzicht.weekOverzicht(inhouden, meso, w, plan).filter((r) => r.gedaan + r.niet > 0);
-      const lessen = Overzicht.geplandeLessen(plan, meso, w);
-      const inRooster = (vnr) => Overzicht.weekRegels(inhouden.find((x) => x.vnr === vnr), meso, w, plan).filter((r) => r.status === Overzicht.STATUS_GEDAAN && !r.isVervallen).length;
-      const gedaanTelt = perPersoon.map((r) => (lessen ? inRooster(r.vnr) : r.gedaan));
+      const perPersoon = Overzicht.weekOverzicht(inhouden, meso, w, plan).filter(Overzicht.heeftLog);
+      const plek = Overzicht.geplandAantal(plan, meso, w);
+      const inRooster = (vnr) => Overzicht.gedaanInRooster(Overzicht.weekRegels(inhouden.find((x) => x.vnr === vnr), meso, w, plan));
+      const telt = perPersoon.map((r) => (plek ? inRooster(r.vnr) : { lessen: r.gedaan, theorie: r.theorieGedaan || 0 }));
+      const gem = (veld) => (perPersoon.length ? Math.round((telt.reduce((s, g) => s + g[veld], 0) / perPersoon.length) * 10) / 10 : 0);
       return { wk: w, belasting: gemiddelde(perPersoon.map((r) => r.belasting)), minuten: gemiddelde(perPersoon.map((r) => r.minuten)),
-        gedaan: perPersoon.length ? Math.round((gedaanTelt.reduce((s, g) => s + g, 0) / perPersoon.length) * 10) / 10 : 0,
-        gepland: lessen ? lessen.length : null, perLes: perLesVan(perPersoon),
-        som: { bel: perPersoon.reduce((s, r) => s + r.belasting, 0), les: perPersoon.reduce((s, r) => s + r.gedaan, 0) },
+        gedaan: gem("lessen"), gepland: plek ? plek.lessen : null, theorie: gem("theorie"), theorieGepland: plek ? plek.theorie : null, perLes: perLesVan(perPersoon),
+        som: { bel: perPersoon.reduce((s, r) => s + r.belasting, 0), les: perPersoon.reduce((s, r) => s + belastVan(r), 0) },
         aansluitend: i > 0 && (metPlan || isVolgende(weken[i - 1], w)) };
     });
     const nu = trend[trend.length - 1];
@@ -1739,6 +2221,9 @@ button.dlesweg:hover{color:var(--ink)}
       gepland,
       gedaan: gepland === null ? rijen.reduce((s, r) => s + r.gedaan, 0) : [...gedaanGepland.values()].reduce((s, g) => s + g, 0),
       mogelijk: gepland === null ? null : gepland * rijen.length,
+      // Theorie als eigen lijn: gedaan (met rooster: uit het rooster) tegenover gepland; telt niet voor Achter.
+      theorieGedaan: theorieGepland === null ? rijen.reduce((s, r) => s + (r.theorieGedaan || 0), 0) : [...inRoosterVan.values()].reduce((s, g) => s + g.theorie, 0),
+      theorieMogelijk: theorieGepland === null ? null : theorieGepland * rijen.length, theorieGepland,
       gemBelasting: gemiddelde(metLog.map((r) => r.belasting)),
       // De pijl vergelijkt belasting per gedane les: een week met minder geplande lessen, of een week die nog loopt, geeft zo geen schijnbare daling.
       perLes: perLesVan(metLog),
@@ -1748,11 +2233,16 @@ button.dlesweg:hover{color:var(--ink)}
       achter,
       trend,
       laatsteLog: laatsteLogVan(inhouden, nuMs, grootte),
+      // Rooster op deze pc ouder dan dat van de mariniers: { aantal, nieuwste } of null.
+      pcRoosterOuder: Overzicht.pcRoosterOuder(inhouden, plan),
       // Per marinier (groepspagina): ingeleverd voor deze week, gedaan (met rooster: alleen lessen uit het rooster), belasting en minuten.
       mariniers: rijen.map((r) => ({
-        vnr: r.vnr, ingeleverd: r.gedaan + r.niet > 0, isNooit: Boolean(r.isNooit),
+        vnr: r.vnr, ingeleverd: Overzicht.heeftLog(r), isNooit: Boolean(r.isNooit),
         gedaan: gepland === null ? r.gedaan : gedaanGepland.get(r.vnr), gepland,
+        theorie: theorieGepland === null ? r.theorieGedaan || 0 : inRoosterVan.get(r.vnr).theorie, theorieGepland,
         belasting: r.belasting, minuten: r.minuten,
+        // Datum van het rooster op zijn telefoon als dat ouder is dan het rooster op deze pc, anders null.
+        oudRooster: r.oudRooster === true ? r.rooster : null,
         achter: (achter.find((x) => x.vnr === r.vnr) || { reden: null }).reden
       })).sort((x, y) => natuurlijk(x.vnr, y.vnr))
     };
@@ -1778,6 +2268,7 @@ button.dlesweg:hover{color:var(--ink)}
   const kvGroep = (code) => "groep:" + code;           // bestand voor de mariniers - versleuteld met het groepswachtwoord
   const kvLeden = (code) => "leden:" + code;           // ledenlijst (alleen V-nummers, uit het groepsbestand) - versleuteld voor de brievenbus
   const kvLessen = (code) => "lessen:" + code;         // [les, ...] gegeven lessen met aanwezigen (van de tablet) - elk versleuteld voor de brievenbus
+  const kvTesten = (code) => "testen:" + code;         // { besluiten, naarExcel } akkoord/geweigerd bij eigen testuitslagen - versleuteld voor de brievenbus
   const opslag = Basis.maakOpslag("mpt-log-beheer");
 
   const codeLabel = (code) => (code ? "Groep " + code : "Groep zonder code");
@@ -1872,7 +2363,7 @@ button.dlesweg:hover{color:var(--ink)}
     for (const g of goed) if (!bekend.has(g.les.id) && !gezien.has(g.les.id)) { gezien.add(g.les.id); nieuw.push(g); }
     await opslag.setAlles({ [kvLessen(geladen.code)]: [...oud.onleesbaar, ...oud.bestanden, ...nieuw.map((g) => g.bestand)] });
     const al = new Set(goed.map((g) => g.les.id).filter((id) => !gezien.has(id))).size;   // elke les één keer, ook als hij twee keer gekozen is
-    return { geladen: { ...geladen, lessen: root.Les.uniek([...oud.lessen, ...nieuw.map((g) => g.les)]) }, nieuw: nieuw.length, overgeslagen: al, geweigerd };
+    return { geladen: { ...geladen, lessen: root.Les.uniek([...oud.lessen, ...nieuw.map((g) => g.les)]) }, nieuw: nieuw.length, testen: nieuw.reduce((n, g) => n + Object.keys(g.les.testen || {}).length, 0), overgeslagen: al, geweigerd };
   }
   /** Eén les van de pc halen (verkeerd ingevoerd of vals). */
   async function lesWeg(geladen, id) {
@@ -1883,12 +2374,32 @@ button.dlesweg:hover{color:var(--ink)}
     return { ...geladen, lessen: blijft };
   }
 
+  /* ---------- testuitslagen: besluiten van de instructeur en wat al naar Excel ging ---------- */
+  const leegBesluit = () => ({ besluiten: {}, naarExcel: [] });
+  async function leesTestBesluiten(bus, code) {
+    const T = root.Testuitslag, bewaard = await opslag.get(kvTesten(code));
+    if (!T || !bewaard) return leegBesluit();
+    try { return T.controleerBesluiten(await Brievenbus.openLogBestand(bewaard, bus)); } catch (_) { return leegBesluit(); }   // van een andere brievenbus of beschadigd: opnieuw beoordelen
+  }
+  /**
+   * Besluiten (sleutel -> "akkoord"/"geweigerd") en/of sleutels die naar Excel gingen erbij zetten. Leest eerst opnieuw wat op de pc staat
+   * (een ander venster kan intussen iets hebben besloten). Geeft de groep met de nieuwe stand terug.
+   */
+  async function testBesluitBewaar(geladen, { besluiten, naarExcel }) {
+    if (!zelfdeBus(geladen.code, geladen.bus)) throw new Overzicht.OverzichtFout(VERVANGEN);
+    const oud = await leesTestBesluiten(geladen.bus, geladen.code);
+    const nieuw = root.Testuitslag.controleerBesluiten({ besluiten: { ...oud.besluiten, ...(besluiten || {}) }, naarExcel: [...new Set([...oud.naarExcel, ...(naarExcel || [])])] });
+    await opslag.setAlles({ [kvTesten(geladen.code)]: await Brievenbus.versleutelVoorBus(nieuw, geladen.bus.publiek, geladen.code, new Date().toISOString()) });
+    return { ...geladen, testBesluit: nieuw };
+  }
+
   /** Alles van één groep met een geopende brievenbus: logs (nieuwste per V-nummer), rooster, ledenlijst, gegeven lessen en het bestand voor de mariniers. */
   async function laadMetBus(code, bus) {
     const { inhouden, bestanden, bestandVan, onleesbaar } = await leesLogs(bus, code, await bewaardeLijst(code));
     const groepBestand = (await opslag.get(kvGroep(code))) || null, plan = await leesPlan(bus, code), leden = await leesLeden(bus, code);
     const lessen = await leesLessen(bus, code, await bewaardeLessen(code));
-    return { bus, code, bestanden, onleesbaar, inhouden, bestandVan, keuze: null, groepBestand, plan, leden, lessen: lessen.lessen, lessenOnleesbaar: lessen.onleesbaar.length };
+    const testBesluit = await leesTestBesluiten(bus, code);
+    return { bus, code, bestanden, onleesbaar, inhouden, bestandVan, keuze: null, groepBestand, plan, leden, lessen: lessen.lessen, lessenOnleesbaar: lessen.onleesbaar.length, testBesluit };
   }
 
   /* ---------- voor het dashboard: alle groepen in één keer ---------- */
@@ -1989,7 +2500,7 @@ button.dlesweg:hover{color:var(--ink)}
   }
 
   root.BeheerOpslag = Object.freeze({
-    ledenOpen, ledenBewaar, kvLeden, kvLessen, lessenErbij, lesWeg,
+    ledenOpen, ledenBewaar, kvLeden, kvLessen, lessenErbij, lesWeg, kvTesten, testBesluitBewaar,
     opslag, KV_BUSSEN, kvLogs, kvRooster, kvGroep, codeLabel, foutTekst, isZelfdeBestand,
     bewaardeBussen, bewaarBus, leesLogs, bewaardeLogs, bewaarLogs, leesPlan, bewaarPlan, laadMetBus,
     ververs, codes, laadGroep, herlaad, sleutelErbij, logsErbij, roosterOpen, roosterBewaar, controleerGroepWachtwoord
@@ -2005,7 +2516,7 @@ button.dlesweg:hover{color:var(--ink)}
  * Opslag gedeeld met de instructeurs-pagina (BeheerOpslag). Alles ontsleuteld alleen in geheugen; vergrendelen maakt alles leeg.
  */
 (function (root) {
-  const { Basis, Dashboard, Brievenbus, Kluis, Overzicht, Logboek, BeheerOpslag, Les } = root;
+  const { Basis, Dashboard, Brievenbus, Kluis, Overzicht, Logboek, BeheerOpslag, Les, Testuitslag } = root;
   const { $, el, msg, busy } = Basis;
   const natuurlijk = (a, b) => String(a).localeCompare(String(b), "nl", { numeric: true });
   const codeLabel = (code) => (code ? "Groep " + code : "Groep zonder code");
@@ -2058,7 +2569,7 @@ button.dlesweg:hover{color:var(--ink)}
       nieuw += r.nieuw; overgeslagen += r.overgeslagen;
       geweigerd.push(...r.geweigerd);
     }
-    let lessen = 0, lessenAl = 0;
+    let lessen = 0, lessenAl = 0, testen = 0;
     for (const [code, items] of [...wachtLessen]) {
       if (!geladen.has(code)) continue;
       let r = null;
@@ -2068,10 +2579,10 @@ button.dlesweg:hover{color:var(--ink)}
       wachtLessen = zonder(wachtLessen, code, items);
       if (!r) continue;
       zet(code, r.geladen);
-      lessen += r.nieuw; lessenAl += r.overgeslagen;
+      lessen += r.nieuw; lessenAl += r.overgeslagen; testen += r.testen || 0;
       geweigerd.push(...r.geweigerd);
     }
-    return { nieuw, overgeslagen, geweigerd, lessen, lessenAl };
+    return { nieuw, overgeslagen, geweigerd, lessen, lessenAl, testen };
   }
 
   /**
@@ -2150,7 +2661,7 @@ button.dlesweg:hover{color:var(--ink)}
       if (geopend.length) delen.push(meervoud(geopend.length, "brievenbus", "brievenbussen") + " geopend.");
       if (logs.nieuw) delen.push(meervoud(logs.nieuw, "logbestand", "logbestanden") + " ingelezen.");
       if (logs.overgeslagen) delen.push(logs.overgeslagen + " overgeslagen (niet nieuwer dan wat er al staat).");
-      if (logs.lessen) delen.push(meervoud(logs.lessen, "les", "lessen") + " (aanwezigheid) ingelezen.");
+      if (logs.lessen) delen.push(meervoud(logs.lessen, "les", "lessen") + " (aanwezigheid) ingelezen" + (logs.testen ? ", met " + meervoud(logs.testen, "testuitslag", "testuitslagen") + " van de tablet" : "") + ".");
       if (logs.lessenAl) delen.push(meervoud(logs.lessenAl, "les stond", "lessen stonden") + " er al.");
       if (roosters.ingelezen.length) delen.push("Rooster ingelezen: " + lijst(roosters.ingelezen) + ".");
       if (roosters.ledenIn.length) delen.push("Ledenlijst ingelezen: " + roosters.ledenIn.join(", ") + ".");
@@ -2245,7 +2756,7 @@ button.dlesweg:hover{color:var(--ink)}
       if (sleutels.dubbel.length) delen.push("Twee verschillende sleutelbestanden voor dezelfde groep gekozen, geen van beide bewaard: " + lijst(sleutels.dubbel) + ". Kies het juiste.");
       if (sleutels.mislukt.length) delen.push("Sleutelbestand niet bewaard, opslaan op deze pc is mislukt: " + lijst(sleutels.mislukt) + ".");
       if (aantalLogs) delen.push(meervoud(aantalLogs, "logbestand", "logbestanden") + " gekozen" + (logs.nieuw ? ", " + logs.nieuw + " ingelezen bij groepen die al open zijn" : "") + (logs.overgeslagen ? ", " + logs.overgeslagen + " overgeslagen (niet nieuwer dan wat er al staat)" : "") + ".");
-      if (aantalLessen) delen.push(meervoud(aantalLessen, "lessenbestand", "lessenbestanden") + " gekozen" + (logs.lessen ? ", " + meervoud(logs.lessen, "les", "lessen") + " ingelezen" : "") + (logs.lessenAl ? ", " + logs.lessenAl + " stond" + (logs.lessenAl === 1 ? "" : "en") + " er al" : "") + ".");
+      if (aantalLessen) delen.push(meervoud(aantalLessen, "lessenbestand", "lessenbestanden") + " gekozen" + (logs.lessen ? ", " + meervoud(logs.lessen, "les", "lessen") + " ingelezen" + (logs.testen ? " (" + meervoud(logs.testen, "testuitslag", "testuitslagen") + ")" : "") : "") + (logs.lessenAl ? ", " + logs.lessenAl + " stond" + (logs.lessenAl === 1 ? "" : "en") + " er al" : "") + ".");
       if (aantalRoosters) delen.push(meervoud(aantalRoosters, "rooster", "roosters") + " gekozen.");
       if (aantalLeden) delen.push(meervoud(aantalLeden, "groepsbestand", "groepsbestanden") + " gekozen (alleen de V-nummers worden bewaard, als ledenlijst).");
       if (fouten.length) delen.push("Geweigerd: " + fouten.join(" · "));
@@ -2334,7 +2845,18 @@ button.dlesweg:hover{color:var(--ink)}
       kpi("Achter", String(achter), subAchter, achter > 0),
       kpi("Ingeleverd", pIn === null ? "–" : pIn + "%", subIn),
       kpi("Gedaan van gepland", pGedaan === null ? "–" : pGedaan + "%", subGedaan),
+      theorieKpi(gevuld),
       kpi("Gem. belasting", bel.nu === null ? "–" : String(bel.nu), d || perLesRegel(bel.perLes, null)));
+  }
+  /* Theorie is een eigen lijn naast de lessen (besluit 03-12-2026): zichtbaar, telt niet voor Achter of belasting. */
+  const heeftTheorie = (s) => !s.leeg && (s.theorieMogelijk > 0 || s.theorieGedaan > 0);
+  const theorieTekst = (gedaan, gepland) => KOMMA(gedaan) + (gepland ? " van " + gepland : "") + " theorie";
+  /** Kerncijfer Theorie over groepen met theorie in het rooster; null (geen vak) als geen enkele groep theorie heeft. */
+  function theorieKpi(standen) {
+    const met = standen.filter((x) => !x.leeg && x.theorieMogelijk > 0);
+    if (!met.length) return null;
+    const gedaan = som(met, "theorieGedaan"), mogelijk = som(met, "theorieMogelijk");
+    return kpi("Theorie", procent(gedaan, mogelijk) + "%", gedaan + " van " + mogelijk + " · telt niet voor Achter");
   }
 
   /* ---------- sorteren ---------- */
@@ -2349,6 +2871,7 @@ button.dlesweg:hover{color:var(--ink)}
     const vergelijk = (a, b) => {
       if (leeg(a) !== leeg(b)) return leeg(a) ? 1 : -1;   // zonder gegevens altijd onderaan, ook oplopend
       const x = kolommen[kol].w(a), y = kolommen[kol].w(b);
+      if ((x === LAAG) !== (y === LAAG)) return x === LAAG ? 1 : -1;   // geen waarde in deze kolom ("–"): ook onderaan
       const v = typeof x === "number" && typeof y === "number" ? x - y : natuurlijk(x, y);
       return (af ? -v : v) || natuurlijk(opNaam(a), opNaam(b));
     };
@@ -2359,7 +2882,7 @@ button.dlesweg:hover{color:var(--ink)}
       return el("th", { class: k.n ? "n" : "", "aria-sort": i === kol ? (af ? "descending" : "ascending") : "none" }, b);
     }));
     return el("table", { class: "groepen " + (klasse || "") }, el("thead", null, kop),
-      el("tbody", null, ...[...items].sort(vergelijk).map((it) => el("tr", null, ...kolommen.map((k) => el("td", { class: k.n ? "n" : "" }, k.cel(it)))))));
+      el("tbody", null, ...[...items].sort(vergelijk).map((it) => el("tr", null, ...kolommen.map((k) => el("td", { class: [k.n ? "n" : "", k.breek ? "breek" : ""].filter(Boolean).join(" ") }, k.cel(it)))))));
   }
 
   function stand(s) {
@@ -2379,7 +2902,7 @@ button.dlesweg:hover{color:var(--ink)}
     const zelfdeWeek = gevuld.length > 0 && gevuld.length === standen.length && new Set(gevuld.map(weekTekst)).size === 1 ? weekTekst(gevuld[0]) : null;
     const kolommen = [
       { kop: "Groep", w: (s) => s.code, cel: (s) => { const b = el("button", { type: "button", text: s.code || "zonder code", "aria-label": codeLabel(s.code) + " openen" }); b.addEventListener("click", () => kies(soort, s.code)); return b; } },
-      zelfdeWeek ? null : { kop: "Week", w: (s) => (s.leeg ? "" : s.meso + " " + s.wk), cel: (s) => el("span", { class: s.leeg ? "grijs" : "", text: s.leeg ? "nog geen logs" : weekTekst(s) }) },
+      zelfdeWeek ? null : { kop: "Week", breek: true, w: (s) => (s.leeg ? "" : s.meso + " " + s.wk), cel: (s) => el("span", { class: s.leeg ? "grijs" : "", text: s.leeg ? "nog geen logs" : weekTekst(s).replace(/(\d)-(\d)/g, "$1\u2011$2") }) },   // "48-49" niet op het streepje afbreken
       { kop: "Stand", w: (s) => (!telt(s) ? LAAG : achterVan(s).length * 1000 + (100 - pIn(s))), cel: stand },
       { kop: "Ingeleverd", w: (s) => (!telt(s) ? LAAG : pIn(s)), cel: (s) => (!telt(s) ? el("span", { class: "grijs", text: "–" })
         : el("span", { title: s.heeftLeden ? null : "Zonder ledenlijst: van wie ooit inleverde" }, balk(pIn(s), pIn(s) < 50, !s.heeftLeden), el("span", { text: s.ingeleverd + "/" + s.personen + (s.heeftLeden ? "" : "*") }))) },
@@ -2387,6 +2910,8 @@ button.dlesweg:hover{color:var(--ink)}
         : s.mogelijk === null ? el("span", { class: "grijs", text: "geen rooster · " + s.gedaan + " gedaan" })
           : pGedaan(s) === null ? el("span", { class: "grijs", text: "geen lessen gepland" })
           : el("span", null, balk(pGedaan(s), pGedaan(s) < 50), el("span", { text: s.gedaan + "/" + s.mogelijk }))) },
+      standen.some(heeftTheorie) ? { kop: "Theorie", w: (s) => (s.leeg || !s.theorieMogelijk ? LAAG : procent(s.theorieGedaan, s.theorieMogelijk)),
+        cel: (s) => (s.leeg || !s.theorieMogelijk ? el("span", { class: "grijs", text: "–" }) : el("span", { text: s.theorieGedaan + "/" + s.theorieMogelijk })) } : null,
       { kop: "Gem. belasting", n: true, w: (s) => (s.leeg ? LAAG : s.gemBelasting), cel: (s) => el("span", { class: s.leeg ? "grijs" : "", text: s.leeg ? "–" : String(s.gemBelasting) }) },
       { kop: "Per les", n: true, w: (s) => (s.leeg || s.perLes === null ? LAAG : s.perLes), cel: (s) => (s.leeg || s.perLes === null ? el("span", { class: "grijs", text: "–" })
         : el("span", null, el("span", { text: String(s.perLes) }), delta(s.perLes, s.vorigePerLes) || el("span", { class: "delta leeg", text: "" }))) },
@@ -2566,8 +3091,10 @@ button.dlesweg:hover{color:var(--ink)}
       const isNu = t.wk === huidig;
       const binnen = [el("span", { class: "sgetal", text: String(t.belasting) }),
         el("span", { class: "sbalk" + (isNu ? " nu" : ""), style: "height:" + (t.belasting ? Math.max(3, Math.round((t.belasting / max) * 100)) : 0) + "%" })];
-      const onder = [el("span", { class: "swk", text: "wk " + t.wk }), el("span", { class: "sles", text: lessenTekst(t.gedaan, t.gepland) }), t.perLes ? el("span", { class: "sles", text: "per les " + t.perLes }) : null].filter(Boolean);
-      const titelTekst = "Week " + t.wk + ": belasting " + t.belasting + ", " + lessenTekst(t.gedaan, t.gepland) + (t.perLes ? ", per les " + t.perLes : "");
+      const metTheorie = t.theorieGepland > 0 || t.theorie > 0;
+      const onder = [el("span", { class: "swk", text: "wk " + t.wk }), el("span", { class: "sles", text: lessenTekst(t.gedaan, t.gepland) }),
+        metTheorie ? el("span", { class: "sles", text: theorieTekst(t.theorie, t.theorieGepland) }) : null, t.perLes ? el("span", { class: "sles", text: "per les " + t.perLes }) : null].filter(Boolean);
+      const titelTekst = "Week " + t.wk + ": belasting " + t.belasting + ", " + lessenTekst(t.gedaan, t.gepland) + (metTheorie ? ", " + theorieTekst(t.theorie, t.theorieGepland) : "") + (t.perLes ? ", per les " + t.perLes : "");
       if (!opKlik) return el("div", { class: "staaf", title: titelTekst }, el("div", { class: "svak" }, ...binnen), ...onder);
       const b = el("button", { type: "button", class: "staaf knopstaaf", "aria-pressed": String(isNu), title: titelTekst + " · tonen" }, el("div", { class: "svak" }, ...binnen), ...onder);
       b.addEventListener("click", () => opKlik(t.wk));
@@ -2580,6 +3107,7 @@ button.dlesweg:hover{color:var(--ink)}
   /* ---------- gegeven lessen (aanwezigheid, van de tablet) ---------- */
   const DATUMTIJD = (iso) => { const d = new Date(iso); return DATUM(iso) + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
   const MAX_LESRIJEN = 30;
+  const inhoudTekst = (l) => Les.omschrijving(l.onderdelen) || (l.testen ? "testles · " + meervoud(Object.keys(l.testen).length, "testuitslag", "testuitslagen") : "alleen aanwezigheid");
   function lessenKaart(g, s) {
     const lessen = g.lessen || [];
     const kop = el("div", { class: "kop2" }, el("h2", { text: "Gegeven lessen" }), el("span", { text: lessen.length ? meervoud(lessen.length, "les", "lessen") + " · aanwezigheid uit lessenbestanden (tablet)" : "aanwezigheid van de tablet" }));
@@ -2588,7 +3116,7 @@ button.dlesweg:hover{color:var(--ink)}
     const kolommen = [
       { kop: "Datum", w: (l) => l.gemaakt, cel: (l) => el("span", { text: DATUMTIJD(l.gemaakt) }) },
       { kop: "Les", w: (l) => l.les.naam, cel: (l) => el("span", null, el("b", { text: l.les.naam }), l.les.nr ? el("span", { class: "grijs", text: "  les " + l.les.nr }) : null) },
-      { kop: "Inhoud", w: (l) => Les.omschrijving(l.onderdelen), cel: (l) => el("span", { text: Les.omschrijving(l.onderdelen) || "alleen aanwezigheid" }) },
+      { kop: "Inhoud", w: (l) => inhoudTekst(l), cel: (l) => el("span", { text: inhoudTekst(l) }) },
       { kop: "Aanwezig", n: true, w: (l) => l.aanwezig.length, cel: (l) => el("span", { text: groot && l.aanwezig.length <= groot ? l.aanwezig.length + " van " + groot : String(l.aanwezig.length), title: l.aanwezig.join(", ") }) },
       { kop: "", w: () => 0, cel: (l) => { const b = el("button", { type: "button", class: "dlesweg", text: "Verwijderen", title: "Deze les van de pc halen" }); b.addEventListener("click", () => verwijderLes(s.code, l)); return b; } }
     ];
@@ -2615,10 +3143,84 @@ button.dlesweg:hover{color:var(--ink)}
     for (const l of lessen.slice(0, MAX_LESRIJEN)) {
       const was = l.aanwezig.includes(vnr);
       lijst.append(el("div", { class: "dag" }, el("div", { class: "dn", text: DATUM(l.gemaakt).slice(0, 5), title: DATUMTIJD(l.gemaakt) }),
-        el("div", { class: "les" }, el("div", { class: "nr", text: Les.omschrijving(l.onderdelen) || "alleen aanwezigheid" }), el("b", { text: l.les.naam })),
+        el("div", { class: "les" }, el("div", { class: "nr", text: inhoudTekst(l) }), el("b", { text: l.les.naam })),
         el("span", { class: "stand " + (was ? "gedaan" : "niet"), text: was ? "Aanwezig" : "Niet aanwezig" })));
     }
     return el("div", { class: "kaart" }, kop, lijst, lessen.length > MAX_LESRIJEN ? el("p", { class: "note", text: "De " + MAX_LESRIJEN + " nieuwste lessen; " + (lessen.length - MAX_LESRIJEN) + " oudere niet getoond (wel meegeteld)." }) : null);
+  }
+
+  /* ---------- testuitslagen (tablet telt meteen, marinier na akkoord) en Naar Excel ---------- */
+  const MAX_TESTRIJEN = 60;
+  const TEST_STAND = { gezien: ["ok", "Telt (tablet)"], wacht: ["oranje", "Wacht op akkoord"], akkoord: ["ok", "Akkoord"], geweigerd: ["grijs", "Geweigerd"] };
+  function testenKaart(g, vnr) {
+    const alle = Testuitslag.regels(g.lessen, g.inhouden, (g.testBesluit || {}).besluiten);
+    const rijen = vnr ? alle.filter((r) => r.vnr === vnr) : alle;
+    const kop = (sub) => el("div", { class: "kop2" }, el("h2", { text: "Testuitslagen" }), el("span", { text: sub }));
+    if (!rijen.length) {
+      return vnr ? null : el("div", { class: "kaart", id: "dashTesten" }, kop("testlessen 1.00, 1.00b en 5.00"),
+        el("p", { class: "leegtekst", text: "Nog geen testuitslagen ingelezen. Ze komen mee met het lessenbestand van de tablet (testles) en met de logbestanden van de mariniers." }));
+    }
+    const isWacht = (r) => r.status === Testuitslag.STATUS.WACHT;
+    const wacht = rijen.filter(isWacht).length;
+    const naarExcel = new Set((g.testBesluit || {}).naarExcel || []);
+    // Wachtende altijd in beeld (bovenaan), daarna de nieuwste andere tot MAX_TESTRIJEN.
+    const getoond = [...rijen.filter(isWacht), ...rijen.filter((r) => !isWacht(r)).slice(0, Math.max(0, MAX_TESTRIJEN - wacht))];
+    const nietGetoond = rijen.length - getoond.length;
+    const kolommen = [
+      { kop: "Datum", w: (r) => r.datum, cel: (r) => el("span", { text: DATUM(r.datum) }) },
+      vnr ? null : { kop: "V-nummer", w: (r) => r.vnr, cel: (r) => el("b", { text: r.vnr }) },
+      { kop: "Les", w: (r) => r.nr, breek: true, cel: (r) => el("span", null, el("span", { text: r.les }), el("span", { class: "grijs", text: r.bron === "tablet" ? "  tablet" : "  zelf ingevuld" })) },
+      { kop: "Uitslag", w: (r) => Testuitslag.samenvatting(r.waarden), breek: true, cel: (r) => el("span", { text: Testuitslag.samenvatting(r.waarden) }) },
+      { kop: "Stand", w: (r) => ["wacht", "akkoord", "gezien", "geweigerd"].indexOf(r.status) * 1e13 - Date.parse(r.datum) / 1000, cel: (r) => el("span", { class: "metlabel" }, pil(...TEST_STAND[r.status]),
+        naarExcel.has(r.sleutel) ? el("small", { class: "grijs", text: "in Excel-bestand" }) : null) },
+      // alleen wat nog kan: bij Wacht beide, na een besluit alleen het omgekeerde
+      { kop: "", w: () => 0, cel: (r) => (r.bron === "tablet" ? el("span") : el("span", { class: "testknoppen" },
+        r.status !== Testuitslag.STATUS.AKKOORD ? testKnop(r.status === Testuitslag.STATUS.WACHT ? "Akkoord" : "Toch akkoord", r, Testuitslag.STATUS.AKKOORD, g.code) : null,
+        r.status !== Testuitslag.STATUS.GEWEIGERD ? testKnop(r.status === Testuitslag.STATUS.WACHT ? "Weigeren" : "Toch weigeren", r, Testuitslag.STATUS.GEWEIGERD, g.code) : null)) }
+    ].filter(Boolean);
+    // Alleen nieuw: per deel de nieuwste die telt, als die nog niet in een Excel-bestand stond (zie Testuitslag.voorExcel).
+    const nieuw = Testuitslag.voorExcel(rijen, naarExcel);
+    const alles = Testuitslag.voorExcel(rijen);
+    const excelKnop = vnr ? null : el("button", { type: "button", class: nieuw.length ? "knop p" : "knop", id: "btnTestExcel",
+      text: nieuw.length ? "Naar Excel (" + meervoud(nieuw.length, "V-nummer", "V-nummers") + ")" : "Alles opnieuw naar Excel" });
+    if (excelKnop) excelKnop.addEventListener("click", () => naarExcelBestand(g.code, nieuw.length ? nieuw : alles, Testuitslag.nogNietInExcel(rijen, naarExcel)));
+    const standKol = kolommen.findIndex((k) => k.kop === "Stand");
+    return el("div", { class: "kaart", id: vnr ? null : "dashTesten" },
+      kop(meervoud(rijen.length, "uitslag", "uitslagen") + (wacht ? " · " + wacht + " wachten op akkoord" : "")),
+      el("div", { class: "tabelvak" }, sorteerTabel("testen", kolommen, getoond, [standKol, false], (r) => r.sleutel, "testen")),
+      nietGetoond ? el("p", { class: "note", text: meervoud(nietGetoond, "oudere uitslag", "oudere uitslagen") + " niet getoond; wat telt gaat wel mee naar Excel." }) : null,
+      el("div", { class: "msg", id: "msgTest" }),
+      excelKnop,
+      vnr ? null : el("p", { class: "note", text: "Van de tablet telt een uitslag meteen; wat een marinier zelf invulde pas na Akkoord. Naar Excel maakt een .csv met per V-nummer de nieuwste uitslag die telt; "
+        + "lees het in de Excel in met de macro Testuitslagen inlezen (INVOER) en verwijder het bestand daarna, het is niet versleuteld. Doeltijden en gewichten veranderen na de export uit Excel en een nieuw groepsbestand." }));
+  }
+  function testKnop(tekst, r, status, code) {
+    const b = el("button", { type: "button", class: "dtest" + (status === Testuitslag.STATUS.AKKOORD ? " ja" : ""), text: tekst, title: tekst + ": " + r.vnr });
+    b.addEventListener("click", () => testBesluit(code, r, status));
+    return b;
+  }
+  // Melding bij de kaart (daar staan de knoppen); anders bovenaan.
+  const testMsg = (tekst, soort) => msg($("#msgTest") || $("#msgDash"), tekst, soort);
+  async function testBesluit(code, r, status) {
+    if (bezig) return testMsg(BEZIG_BESTANDEN, "err");
+    if (r.status === status) return;
+    const teller = slotTeller;
+    try { const g = await hooks.testBesluitBewaar(geladen.get(code).geladen, { besluiten: { [r.sleutel]: status } }); if (teller !== slotTeller) return; zet(code, g); }
+    catch (e) { return testMsg(isBestandsFout(e) ? hooks.foutTekst(e) : "Opslaan op deze pc is mislukt.", "err"); }
+    teken();
+    testMsg((status === Testuitslag.STATUS.AKKOORD ? "Akkoord: " : "Geweigerd: ") + r.vnr + " · " + Testuitslag.samenvatting(r.waarden) + ".", "ok");
+  }
+  async function naarExcelBestand(code, rijen, extraSleutels) {
+    if (bezig) return testMsg(BEZIG_BESTANDEN, "err");
+    if (!rijen.length) return testMsg("Er is nog geen uitslag die telt. Geef eerst akkoord, of lees de uitslagen van de tablet in.", "err");
+    const teller = slotTeller, nu = new Date();
+    const naam = (code || "Groep") + "_Testuitslagen_" + Basis.datumNu(nu) + ".csv";
+    const uitkomst = await Basis.geefBestand(naam, Testuitslag.csv(rijen, code, nu));
+    if (teller !== slotTeller || uitkomst === "gestopt") return;
+    try { const g = await hooks.testBesluitBewaar(geladen.get(code).geladen, { naarExcel: [...rijen.flatMap((r) => r.sleutels), ...(extraSleutels || [])] }); if (teller !== slotTeller) return; zet(code, g); }
+    catch (_) { /* bestand is gemaakt; alleen het vinkje kon niet bewaard worden */ }
+    teken();
+    testMsg("Bestand gemaakt: " + naam + " (" + meervoud(rijen.length, "V-nummer", "V-nummers") + "). Lees het in met de macro Testuitslagen inlezen en verwijder het daarna.", "ok");
   }
 
   function tekenGroep(host, s) {   // waar je bent staat in de tabbladen erboven
@@ -2626,21 +3228,35 @@ button.dlesweg:hover{color:var(--ink)}
       el("div", { class: "kaart" }, el("h2", { text: "Nog nooit ingeleverd (" + s.achter.length + ")" }),
         el("p", { class: "leegtekst", text: "Er is nog geen enkel logbestand van deze groep ingelezen. Deze V-nummers staan in de ledenlijst:" }),
         el("div", { class: "vchips" }, ...s.achter.map((a) => el("span", { class: "vchip", text: a.vnr })))));
-    if (s.leeg) return host.append(el("div", { class: "kaart" }, el("h2", { text: codeLabel(s.code) }), el("p", { class: "leegtekst", text: "Nog geen logs ingelezen voor deze groep. Kies de logbestanden bij “Bestanden inlezen”." })), lessenKaart(geladen.get(s.code).geladen, s));
+    if (s.leeg) return host.append(el("div", { class: "kaart" }, el("h2", { text: codeLabel(s.code) }), el("p", { class: "leegtekst", text: "Nog geen logs ingelezen voor deze groep. Kies de logbestanden bij “Bestanden inlezen”." })), lessenKaart(geladen.get(s.code).geladen, s), testenKaart(geladen.get(s.code).geladen, null));
     const p = s.mogelijk ? procent(s.gedaan, s.mogelijk) : null, pIn = procent(s.ingeleverd, s.personen);
     host.append(el("div", { class: "kpis" },
       kpi("Achter", String(s.achter.length), s.achter.length ? "van " + s.personen + " mariniers" : "niemand loopt achter", s.achter.length > 0),
       kpi("Ingeleverd", pIn === null ? "–" : pIn + "%", s.heeftLeden ? s.ingeleverd + " van " + s.personen + " mariniers"
         : [el("span", { text: s.ingeleverd + " van " + s.personen + " · " }), el("span", { class: "oud", text: "geen ledenlijst" })]),
       kpi("Gedaan van gepland", p === null ? "–" : p + "%", s.mogelijk === null ? "geen rooster ingelezen" : s.mogelijk === 0 ? "geen lessen gepland in deze week" : s.gedaan + " van " + s.mogelijk + " lessen"),
+      theorieKpi([s]),
       kpi("Gem. belasting", String(s.gemBelasting), perLesRegel(s.perLes, s.vorigePerLes))));
+    for (const n of roosterNoten(s)) host.append(el("p", { class: "note oud", text: n }));
     host.append(marinierTabel(s));
     host.append(weekStaven("Belasting per week", "gemiddeld per marinier die inleverde · " + s.meso, s.trend, s.wk, null));
     host.append(lessenKaart(geladen.get(s.code).geladen, s));
+    host.append(testenKaart(geladen.get(s.code).geladen, null));
     const noten = [];
     if (s.mogelijk === null) noten.push("Zonder rooster telt Achter alleen wie niets inleverde. Kies het rooster bij “Bestanden inlezen” voor gedaan tegenover gepland.");
     if (!s.heeftLeden) noten.push("Zonder ledenlijst ontbreekt wie nog nooit inleverde. Kies het groepsbestand (…_MPT_….mpt) bij “Bestanden inlezen”.");
     for (const n of noten) host.append(el("p", { class: "note", text: n }));
+  }
+  /* Oud rooster (besluit 04-12-2026): in oranje wie nog met een ouder rooster werkt dan het rooster op deze pc, en of de pc zelf een ouder rooster heeft. */
+  const datumDeel = (t) => String(t || "").slice(0, 10);
+  const oudRoosterLabel = (datum) => el("small", { class: "oud", title: "Zijn rooster is ouder dan het rooster op deze pc", text: "oud rooster (" + datumDeel(datum) + ")" });
+  function roosterNoten(s) {
+    const noten = [], oud = s.mariniers.filter((m) => m.oudRooster).length;
+    if (oud) noten.push(meervoud(oud, "marinier werkt", "mariniers werken") + " nog met een ouder rooster dan het rooster op deze pc (oranje bij het V-nummer). Stuur het nieuwe roosterbestand opnieuw.");
+    const pc = s.pcRoosterOuder;
+    if (pc && pc.aantal) noten.push("Het rooster op deze pc is ouder dan dat van " + meervoud(pc.aantal, "marinier", "mariniers") + " (nieuwste: " + datumDeel(pc.nieuwste) + "). Kies het nieuwe roosterbestand bij “Bestanden inlezen”.");
+    else if (pc) noten.push("Er is theorie gelogd, maar het rooster op deze pc is van vóór de theorie. Kies het roosterbestand opnieuw bij “Bestanden inlezen”.");
+    return noten;
   }
   const standWaarde = (m) => (m.isNooit ? 3 : !m.ingeleverd ? 2 : m.achter ? 1 : 0);   // sorteren: nooit, niets ingeleverd, achter, op schema
   function marinierStand(m) {
@@ -2652,13 +3268,16 @@ button.dlesweg:hover{color:var(--ink)}
   function marinierTabel(s) {
     const pct = (m) => (m.gepland ? procent(m.gedaan, m.gepland) : null);
     const kolommen = [
-      { kop: "V-nummer", w: (m) => m.vnr, cel: (m) => { const b = el("button", { type: "button", text: m.vnr, "aria-label": "V-nummer " + m.vnr + " openen" }); b.addEventListener("click", () => { persoon = { vnr: m.vnr, wk: s.wk }; teken(); scrollTo(0, 0); }); return b; } },
+      { kop: "V-nummer", w: (m) => m.vnr, cel: (m) => { const b = el("button", { type: "button", text: m.vnr, "aria-label": "V-nummer " + m.vnr + " openen" }); b.addEventListener("click", () => { persoon = { vnr: m.vnr, wk: s.wk }; teken(); scrollTo(0, 0); });
+        return m.oudRooster ? el("span", { class: "metlabel" }, b, oudRoosterLabel(m.oudRooster)) : b; } },
       { kop: "Stand", w: standWaarde, cel: marinierStand },
       { kop: s.gepland ? "Gedaan (van " + s.gepland + " gepland)" : "Gedaan", w: (m) => (!m.ingeleverd ? LAAG : m.gedaan), cel: (m) => (!m.ingeleverd ? el("span", { class: "grijs", text: "–" }) : pct(m) === null ? el("span", { text: String(m.gedaan) })
         : el("span", null, balk(pct(m), pct(m) < 50), el("span", { text: m.gedaan + " van " + m.gepland }))) },
+      heeftTheorie(s) ? { kop: s.theorieGepland ? "Theorie (van " + s.theorieGepland + ")" : "Theorie", w: (m) => (m.ingeleverd ? m.theorie : LAAG),
+        cel: (m) => el("span", { class: m.ingeleverd ? "" : "grijs", text: !m.ingeleverd ? "–" : m.theorieGepland ? m.theorie + " van " + m.theorieGepland : String(m.theorie) }) } : null,
       { kop: "Minuten", n: true, w: (m) => (m.ingeleverd ? m.minuten : LAAG), cel: (m) => el("span", { text: m.ingeleverd ? String(m.minuten) : "–" }) },
       { kop: "Belasting", n: true, w: (m) => (m.ingeleverd ? m.belasting : LAAG), cel: (m) => el("span", { text: m.ingeleverd ? String(m.belasting) : "–" }) }
-    ];
+    ].filter(Boolean);
     return el("div", { class: "kaart" }, el("div", { class: "kop2" }, el("h2", { text: "Mariniers" }), el("span", { text: weekTekst(s) + " · " + meervoud(s.mariniers.length, "marinier", "mariniers") })),
       el("div", { class: "tabelvak" }, sorteerTabel("mariniers", kolommen, s.mariniers, [1, true], (m) => m.vnr, "mariniers")));
   }
@@ -2674,36 +3293,46 @@ button.dlesweg:hover{color:var(--ink)}
       host.append(el("div", { class: "kpis" }, statusKpi("Stand", "Nog nooit ingeleverd", "staat in het groepsbestand", true)));
       host.append(el("div", { class: "kaart" }, el("p", { class: "leegtekst", text: "Dit V-nummer staat in het groepsbestand, maar er is nog nooit een logbestand van ingeleverd (of het is nog niet ingelezen)." })));
       host.append(bijgewoondKaart(g.geladen, persoon.vnr));
+      const t = testenKaart(g.geladen, persoon.vnr); if (t) host.append(t);
       return;
     }
     const regels = Overzicht.weekRegels(inhoud, s.meso, wk, g.geladen.plan);
     const gelogd = regels.filter((r) => r.status !== Overzicht.STATUS_OPEN);
     const totaal = Overzicht.totaalVan(gelogd);
-    const gepland = Overzicht.geplandeLessen(g.geladen.plan, s.meso, wk);
-    const gedaanGepland = regels.filter((r) => r.status === Overzicht.STATUS_GEDAAN && !r.isVervallen).length;
+    const aantal = Overzicht.geplandAantal(g.geladen.plan, s.meso, wk);
+    const gepland = aantal ? { length: aantal.lessen } : null;
+    const inRoosterNu = Overzicht.gedaanInRooster(regels), gedaanGepland = inRoosterNu.lessen;
     const m = wk === s.wk ? s.mariniers.find((x) => x.vnr === persoon.vnr) : null;
     const standTekst = !gelogd.length ? "Niets ingeleverd" : m && m.achter ? "Achter" : gepland && gedaanGepland < gepland.length * Dashboard.ACHTER_DEEL ? "Achter" : "Op schema";
     const weken = s.trend.map((t) => t.wk);
-    const trend = Overzicht.persoonTrend(inhoud, s.meso, weken).map((t, i) => ({ ...t, gepland: s.trend[i].gepland, perLes: t.gedaan ? Math.round(t.belasting / t.gedaan) : null }));
+    // Zelfde regels als de groep: "x van y" telt met rooster alleen lessen uit het rooster; per les alleen lessen met belasting (geen theorie).
+    const inRooster = (w) => Overzicht.gedaanInRooster(Overzicht.weekRegels(inhoud, s.meso, w, g.geladen.plan));
+    const trend = Overzicht.persoonTrend(inhoud, s.meso, weken).map((t, i) => {
+      const metPlan = s.trend[i].gepland !== null, telt = metPlan ? inRooster(t.wk) : { lessen: t.gedaan, theorie: t.theorieGedaan };
+      return { ...t, gepland: s.trend[i].gepland, theorieGepland: s.trend[i].theorieGepland, gedaan: telt.lessen, theorie: telt.theorie, perLes: t.belast ? Math.round(t.belasting / t.belast) : null };
+    });
     const i = trend.findIndex((t) => t.wk === wk);
-    const perLes = totaal.gedaan ? Math.round(totaal.belasting / totaal.gedaan) : null;
+    const perLes = totaal.belast ? Math.round(totaal.belasting / totaal.belast) : null;
     host.append(el("div", { class: "kpis" },
       statusKpi("Stand", standTekst, s.meso + " · week " + wk, standTekst !== "Op schema"),
       kpi("Gedaan", gepland ? gedaanGepland + " van " + gepland.length : String(totaal.gedaan), gepland ? "lessen uit het rooster" : "geen rooster ingelezen"),
+      (aantal && aantal.theorie) || totaal.theorieGedaan ? kpi("Theorie", aantal && aantal.theorie ? inRoosterNu.theorie + " van " + aantal.theorie : String(totaal.theorieGedaan), "telt niet voor Achter") : null,
       kpi("Minuten", String(totaal.minuten), "deze week"),
       kpi("Belasting", String(totaal.belasting), perLesRegel(perLes, i > 0 && s.trend[i].aansluitend ? trend[i - 1].perLes : null))));
+    if (Overzicht.isOudRooster(inhoud, g.geladen.plan)) host.append(el("p", { class: "note oud", text: "Werkt nog met een ouder rooster (van " + datumDeel(inhoud.rooster) + ") dan het rooster op deze pc. Stuur het nieuwe roosterbestand opnieuw." }));
     const lijst = el("div");
     if (!regels.length) lijst.append(el("p", { class: "leegtekst", text: "Niets gelogd in deze week." }));
-    const STAND = { gedaan: (r) => ["gedaan", r.minuten + " min · zwaarte " + r.zwaarte], niet: () => ["niet", "Niet gedaan"], open: () => ["", "Open"] };
+    const STAND = { gedaan: (r) => ["gedaan", r.nr === Overzicht.THEORIE_NR ? "Gedaan" : r.minuten + " min · zwaarte " + r.zwaarte], niet: () => ["niet", "Niet gedaan"], open: () => ["", "Open"] };
     for (const r of regels) {
       const [klasse, tekst] = STAND[r.status](r);
       lijst.append(el("div", { class: "dag" + (r.isVervallen ? " vervallen" : "") }, el("div", { class: "dn", text: DAGEN[r.dag] || "?" }),
-        el("div", { class: "les" }, el("div", { class: "nr", text: r.nr + (r.d ? "  " + r.d : "") + (r.isVervallen ? " · vervallen in het rooster" : "") }), el("b", { text: r.les || r.d || "Les " + r.nr })),
+        el("div", { class: "les" }, el("div", { class: "nr", text: (r.nr === Overzicht.THEORIE_NR ? "Middag · theorie" : r.nr + (r.d ? "  " + r.d : "")) + Overzicht.vervallenTekst(r) }), el("b", { text: r.les || r.d || "Les " + r.nr })),
         el("span", { class: "stand " + klasse, text: tekst })));
     }
     host.append(el("div", { class: "kaart" }, el("div", { class: "kop2" }, el("h2", { text: "Lessen week " + wk }), el("span", { text: s.meso })), lijst));
     host.append(weekStaven("Belasting per week", s.meso + " · klik een week", trend, wk, (w) => { persoon = { ...persoon, wk: w }; teken(); }));
     host.append(bijgewoondKaart(g.geladen, persoon.vnr));
+    const t = testenKaart(g.geladen, persoon.vnr); if (t) host.append(t);
     host.append(el("p", { class: "note", text: "Alleen wat de marinier inleverde (gedaan of niet, zwaarte en minuten) en de aanwezigheid die de instructeur bijhield. Niets uit het horloge." }));
   }
 
