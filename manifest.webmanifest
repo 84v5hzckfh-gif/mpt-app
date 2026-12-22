@@ -1,7 +1,7 @@
 {
   "name": "COMBATREADY",
   "short_name": "COMBATREADY",
-  "description": "Train. Test. Perform. Rooster, lessen loggen en MPT-uitslagen. Werkt offline.",
+  "description": "Train. Test. Perform. Rooster, lessen loggen en uitslagen. Werkt offline.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
