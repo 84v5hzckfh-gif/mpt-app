@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="robots" content="noindex">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f4ec">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#090b07">
 <link rel="manifest" href="manifest.webmanifest">
@@ -17,11 +17,6 @@
 <meta name="apple-mobile-web-app-title" content="Instructeur">
 <title>COMBATREADY Instructeur</title>
 <style>
-/* Kleuren. --accent is de felle vulkleur (met donkere tekst --op erop); --lijn is dezelfde kleur
-   voor lijnen en tekst op de achtergrond (in het lichte thema donkerder, anders is hij op wit niet te lezen).
-   De kop volgt het thema (licht in licht, donker in donker): iOS 27 legt vanaf het beginscherm zelf een waas in de
-   kleur van het thema over de bovenrand en zet de statusbalk in zwarte of witte tekst; een donkere kop in het
-   lichte thema wordt daar grijs en wazig van. */
 :root{
   --bg:#f2f4ec; --card:#ffffff; --card2:#ffffff; --ink:#141a0c; --muted:#5b6650; --line:#dde3d0; --vlak:#eef1e6;
   --accent:#c9f23f; --accent2:#a9de22; --op:#0d1205; --lijn:#4c7d00;
@@ -58,14 +53,8 @@
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-text-size-adjust:100%;min-height:100vh}
-/* Gloed bovenin (alleen de log-app, body.app). Gewone kleurverlopen, geen vervaging: dat hapert op oudere toestellen.
-   Maten in schermeenheden, zodat de gloed in de kop en op de pagina eronder precies op elkaar aansluiten.
-   De gloed begint bovenaan op nul en zwelt daaronder aan: Safari kleurt de statusbalk met de vaste kleur van de kop
-   (--kop), niet met het verloop, en zo sluit die er zonder naad op aan. */
 body.app{--gloed:linear-gradient(180deg,rgba(205,245,69,0) 0,rgba(205,245,69,.20) 9vh,rgba(205,245,69,.06) 24vh,rgba(205,245,69,0) 44vh)}
-/* z-index -1 en main zonder eigen laag: anders zit het afdekscherm (#cover, in main) gevangen onder de kop en de balk. */
 body.app::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--gloed);opacity:0}
-/* Vanaf het beginscherm legt iOS 27 een waas over de bovenrand die verder reikt dan de statusbalk; de titel staat daarom lager (x 1,6). */
 header.bar{position:sticky;top:0;z-index:5;background:var(--kop);color:var(--kop-ink);border-bottom:var(--kop-lijn);padding:calc(env(safe-area-inset-top) * 1.6 + 12px) max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));display:flex;align-items:center;gap:12px}
 body.app header.bar{background:var(--gloed),var(--kop)}
 header.bar h1{font-size:21px;margin:0;font-weight:700;letter-spacing:-.3px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -109,18 +98,13 @@ input.pw{-webkit-text-security:disc;text-security:disc}
 .back{background:none;border:0;color:var(--muted);font-size:15px;font-weight:600;padding:0 16px 0 0;margin:0 0 6px;cursor:pointer;min-height:44px;min-width:72px;text-align:left}
 .num{font-family:var(--num);font-weight:600;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
 .label{font-size:11.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);font-weight:700}
-
-/* balk onderaan: Week, Trend, Inleveren */
 nav.tabs{position:fixed;z-index:6;left:max(16px,env(safe-area-inset-left),calc(50% - 304px));right:max(16px,env(safe-area-inset-right),calc(50% - 304px));bottom:calc(env(safe-area-inset-bottom) + 12px);display:flex;gap:6px;padding:6px;border-radius:999px;background:var(--nav);border:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,.22)}
 nav.tabs[hidden]{display:none}
 nav.tabs button{flex:1;min-width:0;min-height:52px;border:0;border-radius:999px;background:none;color:var(--muted);font-size:12px;font-weight:650;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 nav.tabs button[aria-current="page"]{background:linear-gradient(180deg,var(--accent),var(--accent2));color:var(--op);font-weight:700}
 nav.tabs svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 #scrWeek{padding-bottom:88px}
-/* Tijdens typen de balk weg: op Android schuift hij anders met het toetsenbord mee omhoog, over het veld en de melding heen. */
 body:has(#scrWeek input:focus) nav.tabs{display:none}
-
-/* weekoverzicht */
 .held{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin:0 0 12px;background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:16px}
 .held:empty{display:none}
 .ring{position:relative;width:124px;height:124px;flex:0 0 auto}
@@ -145,7 +129,6 @@ button.openles{display:flex;align-items:center;gap:14px;width:100%;text-align:le
 .tegel{background:var(--vlak);border:1px solid var(--line);border-radius:18px;padding:12px 10px;text-align:center;min-width:0}
 .tegel b{display:block;font-family:var(--num);font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.15;letter-spacing:-.3px}
 .tegel span{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:650;margin-top:3px}
-/* Op een smal scherm zakt het label onder de les in plaats van de lesnaam fijn te drukken of de pagina breder te maken. */
 .dag{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:stretch;width:100%;padding:12px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font-size:16px;text-align:left}
 .dag:first-child{border-top:0;padding-top:2px}
 .dag:last-child{padding-bottom:2px}
@@ -165,13 +148,9 @@ button.dag{cursor:pointer}
 .stand.vervallen{color:var(--oud)}
 .oudrooster{color:var(--oud);font-weight:650}
 .dag.vervallen .les b{text-decoration:line-through;color:var(--muted)}
-
-/* trend */
 .trendkop{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px;margin:0 0 6px}
 .trendkop .num{display:block;font-size:44px;line-height:1.05;margin-top:2px}
 .pil{flex:0 0 auto;font-size:12.5px;font-weight:650;color:var(--goed);background:var(--goed-bg);border-radius:999px;padding:5px 11px}
-
-/* les loggen */
 .leskop .nr{font-size:11.5px;color:var(--muted);font-weight:700;letter-spacing:.09em;text-transform:uppercase}
 .leskop b{display:block;font-size:22px;font-weight:700;letter-spacing:-.3px;margin:3px 0 6px}
 .leskop{border-left:5px solid var(--line)}
@@ -180,8 +159,6 @@ button.dag{cursor:pointer}
 .keuze2 button[aria-pressed="true"],.zwaarte button[aria-pressed="true"]{background:linear-gradient(180deg,var(--accent),var(--accent2));border-color:transparent;color:var(--op);font-weight:700;box-shadow:var(--knopgloed)}
 .zwaarte{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .zwaarte button{font-family:var(--num);font-variant-numeric:tabular-nums}
-
-/* horlogebestand en grafieken */
 #fitKort .tegels{margin:10px 0 0}
 #fitKort .tegel b{font-size:20px}
 .grafiek{margin:0 0 16px}
@@ -220,8 +197,6 @@ table.ronden th{font-size:12px;color:var(--muted);font-weight:700;border-top:0}
 table.ronden td:first-child,table.ronden th:first-child{text-align:left}
 .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 @media (max-width:360px){table.ronden{font-size:13px}table.ronden th,table.ronden td{padding:7px 2px}.ring{width:104px;height:104px}.ring .num{font-size:30px}.heldcijfers .groot{font-size:42px}}
-
-/* uitslagen (MPT): opmaak overgenomen uit de oude app, in de kleuren van deze app */
 .zoek input{font-size:20px;letter-spacing:.04em}
 .uitslag .card h3{font-size:15px;margin:16px 0 8px}
 .uitslag .kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -259,10 +234,7 @@ table.ronden td:first-child,table.ronden th:first-child{text-align:left}
 .uitslag details.hist summary .badge{max-width:none}
 .uitslag details.hist .out{margin:2px 0 10px}
 @media (max-width:360px){.uitslag .kv{grid-template-columns:repeat(2,minmax(0,1fr))}}
-/* Vier knoppen in de balk: op een heel smal scherm (of sterk ingezoomd) alleen de pictogrammen; de tekst blijft voor schermlezers. */
 @media (max-width:300px){nav.tabs button{font-size:0;gap:0}}
-
-/* instructeurs-pagina: onderdelen bovenaan, en de meso-keuze bij Bestanden maken */
 nav.secties[hidden]{display:none}
 nav.secties{display:flex;gap:6px;padding:5px;margin:0 0 14px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
 nav.secties button{flex:1;min-width:0;min-height:44px;border:0;border-radius:999px;background:none;color:var(--muted);font-size:15px;font-weight:650;cursor:pointer}
@@ -272,8 +244,6 @@ nav.secties button[aria-current="page"]{background:linear-gradient(180deg,var(--
 .pick label:first-of-type{border-top:0}
 .pick input{width:22px;height:22px;flex:0 0 22px;margin:0;min-height:0;accent-color:var(--lijn)}
 .pick small{color:var(--muted);margin-left:auto;font-size:13px}
-
-/* groepen (instructeurs): lijst, zoektreffers en rooster per dag */
 .glist,.hits{list-style:none;margin:0;padding:0}
 .glist li{border-top:1px solid var(--line)}
 .glist li:first-child{border-top:0}
@@ -289,38 +259,27 @@ nav.secties button[aria-current="page"]{background:linear-gradient(180deg,var(--
 .day:first-child{border-top:0}
 .day .dn{flex:0 0 5.6em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:650;font-size:14px;color:var(--muted);padding-top:2px}
 #scrGroep nav.secties{margin-top:4px}
-/* Smal scherm: vier onderdelen in twee rijen van twee, zodat geen woord breekt. */
 @media (max-width:360px){nav.secties{flex-wrap:wrap;border-radius:22px}nav.secties button{flex:1 1 40%}}
 @media (max-width:300px){nav.secties button{flex-basis:100%}}
-
-/* merk: naam en slogan op start- en slotscherm en op het afdekscherm */
 .merk{text-align:center;margin:8px 0 18px}
 .merk b{display:block;font-family:var(--num);font-size:30px;font-weight:800;letter-spacing:.06em;line-height:1.1}
 .merk span{display:block;margin-top:4px;font-size:13px;font-weight:650;letter-spacing:.16em;text-transform:uppercase;color:var(--lijn)}
 #cover .merk span{color:var(--accent)}
-
-/* toelichting per les (kolom "Toelichting" in het FTS-overzicht) */
 .uitleg{white-space:pre-line;overflow-wrap:break-word}
 p.uitleg{margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:15px;line-height:1.5}
 details.uitleg{margin-top:6px;font-size:14px}
 details.uitleg summary{cursor:pointer;color:var(--lijn);font-weight:650;min-height:32px;display:flex;align-items:center}
 details.uitleg p{margin:4px 0 2px;line-height:1.5}
-
-/* rooster (instructeur): les aantikken voor alle info */
 button.day{width:100%;background:none;border:0;border-top:1px solid var(--line);color:var(--ink);font:inherit;text-align:left;cursor:pointer;align-items:stretch}
 .day .pijl{flex:0 0 auto;align-self:center;color:var(--muted);font-size:22px;padding-left:4px}
 .lesinfo{display:grid;gap:8px;margin-top:12px}
 .lesinfo div{display:flex;justify-content:space-between;gap:12px;padding:8px 12px;border-radius:12px;background:var(--vlak)}
 .lesinfo span{color:var(--muted);font-size:14px}
 .lesinfo b{font-size:15px;font-weight:650;text-align:right;overflow-wrap:break-word;min-width:0}
-
-/* MPT-uitslag naast de belasting (Logs, scherm van één persoon) */
 .mptkaart{display:grid;gap:8px}
 .mptrij{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 12px;border-radius:12px;background:var(--vlak)}
 .mptrij span:first-child{font-weight:650}
 .mptrij .badge{display:inline-block;padding:6px 12px;border-radius:999px;font-size:15px;font-weight:700;background:var(--card);white-space:nowrap}
-
-/* Les (instructeur, tablet): les kiezen, onderdelen, aanwezigen, overzicht per V-nummer */
 .hits.leskeuze{margin-top:10px}
 .hits.leskeuze li button{display:flex;flex-direction:column;gap:2px}
 .hits.leskeuze small{color:var(--muted);font-size:13px}
@@ -330,7 +289,6 @@ button.day{width:100%;background:none;border:0;border-top:1px solid var(--line);
 .lesveld span{font-size:13px;color:var(--muted);font-weight:600}
 .testvelden{display:flex;flex-wrap:wrap;gap:8px}
 .testveld{flex:1 1 120px;display:flex;flex-direction:column;gap:4px;min-width:0}
-/* Lichaamsgewicht alleen op een regel, daaronder kg en herhalingen per oefening naast elkaar. */
 .testveld.breed{flex-basis:100%}
 .testveld span{font-size:13px;color:var(--muted);font-weight:600}
 .testveld input{margin:0}
@@ -350,7 +308,6 @@ table.lestest td{padding:6px 4px}
 table.lestest input{width:4.4em;min-width:0;padding:8px 6px;margin:0;text-align:center}
 table.lestabel tbody tr:nth-child(even) td{background:var(--vlak)}
 .lesonbekend{color:var(--muted);font-size:12px}
-/* Les: groep aanvinken (aangevinkt = aanwezig) */
 .lesgroepknoppen{display:flex;gap:8px;flex-wrap:wrap}
 .lesgroepknoppen button.btn{flex:1 1 140px;margin-top:0;min-height:44px;padding:10px 14px;font-size:15px}
 .lesgroep{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;margin-top:12px}
@@ -358,11 +315,9 @@ button.lesvink{display:flex;align-items:center;gap:10px;min-height:52px;padding:
 button.lesvink .vink{flex:0 0 24px;height:24px;border-radius:7px;border:2px solid var(--field-line);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;line-height:1}
 button.lesvink[aria-pressed="true"]{border-color:var(--lijn);background:var(--vlak)}
 button.lesvink[aria-pressed="true"] .vink{background:linear-gradient(180deg,var(--accent),var(--accent2));border-color:transparent;color:var(--op)}
-.card:has(> .lesgroep){scroll-margin-top:calc(96px + env(safe-area-inset-top))}   /* na Groep: kaart niet onder de kopbalk */
-/* Krachtles (marinier): eigen kg bij % van 1RM */
+.card:has(> .lesgroep){scroll-margin-top:calc(96px + env(safe-area-inset-top))}
 table.krachttabel td,table.krachttabel th{padding:9px 8px;font-size:15px}
 table.krachttabel tbody tr:nth-child(even) td{background:var(--vlak)}
-/* Uitvoering bij een krachtles: foto begin -> eind, afspelen in tempo, techniekpunten uit het rooster */
 details.uitv{margin-top:16px;border-top:1px solid var(--line);padding-top:4px}
 details.uitv summary{display:flex;justify-content:space-between;align-items:center;min-height:44px;font-weight:700;font-size:16px;cursor:pointer;list-style:none}
 details.uitv summary::-webkit-details-marker{display:none}
@@ -381,9 +336,8 @@ button.btn.uitv-speel{margin-top:10px;min-height:44px;font-size:15px}
 ul.uitv-punten{list-style:none;margin:12px 0 0;padding:0}
 ul.uitv-punten li{position:relative;padding:8px 0 8px 22px;border-top:1px solid var(--line);overflow-wrap:break-word}
 ul.uitv-punten li::before{content:"";position:absolute;left:4px;top:15px;width:8px;height:8px;border-radius:2px;background:var(--accent)}
-/* Jouw tempo (marinier) */
 .out.loopuit b{font-size:17px}
-#msgExport{white-space:pre-line}   /* melding planner: één punt per regel */
+#msgExport{white-space:pre-line}
 main{max-width:760px}
 .chips{flex-wrap:wrap;overflow-x:visible}
 table.overzicht{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}
@@ -412,8 +366,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
   <button type="button" id="secLogs" aria-current="page">Logs</button>
   <button type="button" id="secMaken">Bestanden maken</button>
 </nav>
-
-<!-- START: brievenbus openen of maken -->
 <section id="scrStart" class="screen" hidden>
   <div class="card" id="openCard" hidden>
     <h2>Brievenbus openen</h2>
@@ -434,8 +386,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
   </div>
   <div style="text-align:center"><button class="linkish" id="btnWipe">Alles van deze pc wissen</button></div>
 </section>
-
-<!-- MAKEN -->
 <section id="scrMaak" class="screen" hidden>
   <div class="card" id="maakForm">
     <h2>Nieuwe brievenbus</h2>
@@ -459,8 +409,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
   </div>
   <div style="text-align:center"><button class="linkish" type="button" id="btnMaakTerug">Terug</button></div>
 </section>
-
-<!-- OVERZICHT -->
 <section id="scrOverzicht" class="screen" hidden>
   <div class="card">
     <h2>Logbestanden inlezen</h2>
@@ -492,14 +440,10 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     <button class="linkish" type="button" id="btnLogsWis">Ingelezen logs van deze groep wissen</button>
   </div>
 </section>
-
-<!-- PERSOON -->
 <section id="scrPersoon" class="screen" hidden>
   <button class="back" type="button" id="btnTerug">‹ Overzicht</button>
   <div id="persoon"></div>
 </section>
-
-<!-- GROEPEN (uit de instructie-app) -->
 <section id="scrGroepen" class="screen" hidden>
   <div class="card" id="gStartKaart" hidden>
     <p class="lead">Nog geen groepen op dit toestel.</p>
@@ -532,7 +476,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     <button class="linkish" type="button" id="btnGWis">Alle groepen van dit toestel wissen</button>
   </div>
 </section>
-
 <section id="scrGroep" class="screen" hidden>
   <button class="back" type="button" id="btnGTerug">‹ Alle groepen</button>
   <nav class="secties" id="gTabs" aria-label="Onderdelen van de groep" hidden>
@@ -543,7 +486,7 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
   <div id="gViewPersoon">
     <div class="card zoek">
       <label class="f" for="gQ" style="margin-top:0">V-nummer</label>
-      <input id="gQ" name="search-groep" type="text" inputmode="numeric" maxlength="10" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="bijv. 452949" class="fill">
+      <input id="gQ" name="search-groep" type="text" inputmode="numeric" maxlength="10" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="V-nummer" class="fill">
       <div class="msg" id="msgGZoek"></div>
     </div>
     <div id="gPerson" class="uitslag"></div>
@@ -554,13 +497,10 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
   <p class="foot" id="gDataInfo"></p>
   <div style="text-align:center"><button class="linkish" type="button" id="btnGDel">Deze groep van dit toestel verwijderen</button></div>
 </section>
-
-
-<!-- BESTANDEN MAKEN (uit Beheer van de instructie-app) -->
 <section id="scrBestanden" class="screen" hidden>
   <div class="card">
     <h2>Bestanden maken · versleutelen</h2>
-    <p class="muted small">Doe dit op de pc. Kies het bestand dat de Excel-knop heeft gemaakt (<b>MPT_export_ONVERSLEUTELD_….json</b>) of je rooster (<b>MTC_FTS_overzicht.xlsx</b>). Rooster per team uit de planner: kies de planner (team ingesteld in tabblad Team detail) en het FTS-overzicht tegelijk. De app versleutelt het in je browser; er wordt niets verstuurd.</p>
+    <p class="muted small">Doe dit op de pc. Kies het bestand dat de Excel-knop heeft gemaakt (<b>MPT_export_ONVERSLEUTELD_….json</b>) of je rooster (het lessenoverzicht, <b>.xlsx</b>). Rooster per team uit de planner: kies de planner (team ingesteld in tabblad Team detail) en het FTS-overzicht tegelijk. De app versleutelt het in je browser; er wordt niets verstuurd.</p>
     <button class="btn sec" type="button" id="btnExportKies">1. Exportbestand kiezen</button>
     <div class="msg" id="msgExport"></div>
     <div class="pick" id="mPick"></div>
@@ -577,9 +517,7 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     <p class="note">Gebruik voor het MPT-bestand en het rooster van één groep <b>dezelfde code, naam en hetzelfde wachtwoord</b>. Houd per groep altijd dezelfde code aan. Verwijder daarna het onversleutelde .json-bestand en deel het wachtwoord nooit in hetzelfde bericht als het bestand.</p>
   </div>
 </section>
-
 <p class="note dashlink"><a href="../dashboard/">Dashboard (pc)</a>Alle groepen naast elkaar, voor achter de pc.</p>
-
 <div id="cover" hidden><div class="merk"><b>COMBATREADY</b><span>Instructeur</span></div></div>
 <input type="file" id="sleutelIn" hidden>
 <input type="file" id="logsIn" multiple hidden>
@@ -589,10 +527,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
 </main>
 <script>
 "use strict";
-/*
- * Basis: wat de log-app en Beheer delen. Schermhulpjes, opslag (IndexedDB),
- * afdekscherm met automatisch slot, en bestanden inlezen en afgeven.
- */
 (function (root) {
   const $ = (s) => document.querySelector(s);
 
@@ -608,7 +542,7 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
   function msg(node, text, kind) {
     node.textContent = text || "";
     node.className = "msg" + (text ? " show " + (kind || "err") : "");
-    if (text && node.scrollIntoView) node.scrollIntoView({ block: "center" });   // melding altijd in beeld; midden, want onderaan zit op iPhone de balk van Safari ervoor
+    if (text && node.scrollIntoView) node.scrollIntoView({ block: "center" });
   }
   function busy(btn, on, label) {
     btn.disabled = on;
@@ -617,7 +551,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     btn.append(label);
   }
 
-  /** Opslag op het toestel. Alleen versleutelde inhoud erin zetten. Fouten worden doorgegeven, niet ingeslikt. */
   function maakOpslag(dbNaam) {
     const open = () => new Promise((res, rej) => {
       try {
@@ -640,13 +573,11 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
         const db = await open();
         return new Promise((res, rej) => { const q = db.transaction("kv").objectStore("kv").get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
       },
-      // Schrijft alles in één keer: of alles is bewaard, of niets.
       setAlles: (paren) => schrijf((store) => { for (const [k, v] of Object.entries(paren)) store.put(v, k); }),
       wisAlles: () => schrijf((store) => store.clear())
     };
   }
 
-  /** Afdekscherm bij app-wissel en automatisch slot na stilte of achtergrond. */
   function bewaakSlot(opties) {
     const { moetDekken, opInactief, idleMs, hiddenMs } = opties;
     let idleTimer = null, hiddenAt = 0, hiddenTik = 0;
@@ -662,24 +593,21 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) { hiddenAt = Date.now(); hiddenTik = performance.now(); return; }
       if (!moetDekken() || !hiddenAt) return;
-      // Twee klokken: de wandklok telt door tijdens slaap, de teller kan niet worden teruggezet.
       const weg = Date.now() - hiddenAt;
       if (weg > hiddenMs || weg < 0 || performance.now() - hiddenTik > hiddenMs) opInactief();
     });
     return { arm, stop };
   }
 
-  /** Leest een JSON-bestand. Geeft null bij te groot of geen JSON. */
   async function leesJson(file, maxBytes) {
     if (file.size > maxBytes) return null;
-    try { return JSON.parse((await file.text()).replace(/^\uFEFF/, "")); } catch (_) { return null; }   // Excel/VBA zet soms een BOM vooraan
+    try { return JSON.parse((await file.text()).replace(/^\uFEFF/, "")); } catch (_) { return null; }
   }
 
-  /** Geeft een bestand af: via het deelmenu van de telefoon als dat kan, anders als download. Geeft "gedeeld", "gedownload" of "gestopt". */
   async function geefBestand(naam, tekst) {
     const file = new File([tekst], naam, { type: "application/octet-stream" });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file] }); return "gedeeld"; }   // zonder titel: iOS deelt die anders als los tekstje mee
+      try { await navigator.share({ files: [file] }); return "gedeeld"; }
       catch (e) { if (e && e.name === "AbortError") return "gestopt"; }
     }
     const url = URL.createObjectURL(file);
@@ -693,13 +621,11 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
   const datumNu = (d) => d.getFullYear() + "-" + tweeCijfers(d.getMonth() + 1) + "-" + tweeCijfers(d.getDate());
   const datumTijdNu = (d) => tweeCijfers(d.getDate()) + "-" + tweeCijfers(d.getMonth() + 1) + "-" + d.getFullYear() + " " + tweeCijfers(d.getHours()) + ":" + tweeCijfers(d.getMinutes());
 
-  /** "dd-mm-jjjj uu:mm" (zoals in de bestanden) als sorteerbare tekst, of null. */
   function datumVolgorde(gemaakt) {
     const m = /^(\d\d)-(\d\d)-(\d{4})(?: (\d\d):(\d\d))?/.exec(String(gemaakt || ""));
     return m ? m[3] + m[2] + m[1] + (m[4] || "00") + (m[5] || "00") : null;
   }
 
-  // Rij knoppen die opzij schuift (weken): de gekozen knop in beeld. Alleen opzij; de pagina zelf schuift niet.
   function gekozenInBeeld(rij) {
     requestAnimationFrame(() => {
       const b = rij.querySelector('[aria-pressed="true"]');
@@ -712,19 +638,13 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
 })(typeof globalThis !== "undefined" ? globalThis : this);
 
 "use strict";
-/*
- * Kluis: versleuteling, overgenomen van de MPT-apps.
- * PBKDF2-SHA256 (600.000 rondes) -> AES-GCM-256. Roosterbestanden hebben
- * exact de opbouw die Beheer in de instructie-app maakt. Het logboek op het
- * toestel gebruikt hetzelfde recept met een eigen formaatnaam.
- */
 (function (root) {
   const FORMAAT_ENC = "mpt-enc";
   const FORMAAT_LOG = "mpt-log-enc";
   const ONVERSLEUTELDE_FORMATEN = ["mpt-export", "mpt-rooster"];
   const INHOUD_ROOSTER = "rooster";
   const INHOUD_BRIEVENBUS = "brievenbus";
-  const SOORT_UITSLAGEN = "uitslagen";      // MPT-uitslagen: het omhulsel heeft (net als in de oude apps) géén veld inhoud
+  const SOORT_UITSLAGEN = "uitslagen";
   const FORMAAT_BRIEVENBUS = "mpt-brievenbus";
   const ITER = 600000;
   const SALT_BYTES = 16;
@@ -767,7 +687,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     return crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
   }
 
-  // Zelfde AAD als de MPT-apps: formaat|versie|iter|gemaakt(|inhoud)
   const aadOf = (w) => enc.encode([w.formaat, w.versie, w.iter, w.gemaakt].concat(w.inhoud ? [w.inhoud] : []).join("|"));
   const aadLog = (w) => enc.encode([w.formaat, w.versie, w.iter].join("|"));
 
@@ -775,7 +694,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     return Boolean(w) && typeof w === "object" && w.formaat === formaat && isTekst(w.salt) && isTekst(w.iv) && isTekst(w.data);
   }
 
-  /** Controleert een ingelezen .mpt-bestand. Geeft de soort terug ("rooster", "brievenbus" of "uitslagen") of gooit KluisFout. */
   function soortBestand(w) {
     if (w && ONVERSLEUTELDE_FORMATEN.includes(w.formaat)) throw new KluisFout("ONVERSLEUTELD");
     if (!heeftOmhulsel(w, FORMAAT_ENC)) throw new KluisFout("GEEN_MPT");
@@ -785,20 +703,17 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     return w.inhoud;
   }
 
-  /** Controleert een roosterbestand vóór het wordt bewaard. Geeft het bestand terug of gooit KluisFout. */
   function controleerRoosterBestand(w) {
     if (soortBestand(w) !== INHOUD_ROOSTER) throw new KluisFout("GEEN_ROOSTER");
     return w;
   }
 
-  /** Ontsleutelt een roosterbestand en controleert de groepscode. */
   async function openRooster(w, pw) {
     controleerRoosterBestand(w);
     const geopend = await openMpt(w, pw);
     return { rooster: geopend.inhoud, code: geopend.code, naam: geopend.naam };
   }
 
-  /** Ontsleutelt het brievenbus-bestand van de groep. Geeft { publiek, gemaakt, code }. */
   async function openBrievenbusBestand(w, pw) {
     if (soortBestand(w) !== INHOUD_BRIEVENBUS) throw new KluisFout("GEEN_BRIEVENBUS");
     const { inhoud, code } = await openMpt(w, pw);
@@ -806,7 +721,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     return { publiek: inhoud.publiek, gemaakt: String(inhoud.gemaakt || ""), code };
   }
 
-  /** Ontsleutelt een uitslagenbestand (MPT-uitslagen van de groep) en controleert de groepscode en de opbouw. */
   async function openUitslagen(w, pw) {
     if (soortBestand(w) !== SOORT_UITSLAGEN) throw new KluisFout("GEEN_UITSLAGEN");
     const { inhoud, code, naam } = await openMpt(w, pw);
@@ -814,10 +728,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     return { data: inhoud, code, naam };
   }
 
-  /**
-   * Instructeurs: versleutelt een rooster of uitslagen tot een .mpt-bestand voor de groep. Zelfde opbouw als
-   * Beheer in de instructie-app: code leesbaar op het omhulsel, code en naam ook versleuteld erin (groepInfo).
-   */
   async function versleutelBestand(inhoud, pw, soort, code, naam) {
     const salt = willekeurig(SALT_BYTES), iv = willekeurig(IV_BYTES);
     const w = { formaat: FORMAAT_ENC, versie: 1, iter: ITER, gemaakt: String(inhoud.gemaakt || ""), ...(soort === INHOUD_ROOSTER ? { inhoud: INHOUD_ROOSTER } : {}) };
@@ -826,7 +736,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     return { ...w, ...(code ? { code: String(code) } : {}), salt: b64(salt), iv: b64(iv), data: b64(new Uint8Array(ct)) };
   }
 
-  /** Beheer: maakt het brievenbus-bestand voor de mariniers, versleuteld met het groepswachtwoord (zelfde opbouw als een roosterbestand). */
   async function maakBrievenbusBestand(publiek, pw, code, gemaakt) {
     const salt = willekeurig(SALT_BYTES), iv = willekeurig(IV_BYTES);
     const w = { formaat: FORMAAT_ENC, versie: 1, iter: ITER, gemaakt: String(gemaakt || ""), inhoud: INHOUD_BRIEVENBUS };
@@ -850,13 +759,11 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     return { inhoud: rooster, code, naam: info && info.naam ? String(info.naam).slice(0, MAX_NAAM) : "" };
   }
 
-  /** Nieuwe sleutel voor het logboek (bij eerste gebruik of een nieuw wachtwoord). */
   async function nieuweLogSleutel(pw) {
     const salt = willekeurig(SALT_BYTES);
     return { sleutel: await deriveKey(pw, salt, ITER), salt: b64(salt) };
   }
 
-  /** Sleutel voor een bestaand, versleuteld logboek. */
   async function bestaandeLogSleutel(pw, w) {
     if (!heeftOmhulsel(w, FORMAAT_LOG) || w.iter !== ITER) throw new KluisFout("LOG");
     try {
@@ -888,10 +795,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
 })(typeof globalThis !== "undefined" ? globalThis : this);
 
 "use strict";
-/*
- * Logboek: rekenregels zonder scherm of opslag. Alle functies geven een
- * nieuw object terug en wijzigen hun invoer niet.
- */
 (function (root) {
   const STATUS_GEDAAN = "gedaan";
   const STATUS_NIET = "niet";
@@ -909,7 +812,7 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
 
   const leegLog = () => ({ versie: 1, items: {}, keuze: null, maxHs: null, vnr: null, bus: null });
   const sleutelVan = (meso, wk, dag, nr) => JSON.stringify([String(meso), String(wk), dag, String(nr)]);
-  const MAX_UITLEG = 2000;   // toelichting per les uit het FTS-overzicht (kolom "Toelichting")
+  const MAX_UITLEG = 2000;
   const tekst = (v) => (v === undefined || v === null ? "" : String(v));
 
   function controleerLog(x) {
@@ -928,11 +831,9 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
   class RoosterFout extends LogFout {
     constructor() { super("Dit rooster heeft een onbekende opbouw. Vraag een nieuw roosterbestand aan je instructeur."); this.name = "RoosterFout"; }
   }
-  /** Controleert een ontsleuteld rooster vóór het wordt gebruikt of bewaard. Geeft het rooster terug of gooit RoosterFout. */
   function controleerRooster(rooster) {
     const isObject = (v) => Boolean(v) && typeof v === "object" && !Array.isArray(v);
     if (!isObject(rooster) || !geldigeMesos(rooster).every((m) => m.weken.every(isObject))) throw new RoosterFout();
-    // Velden uit de planner: een onleesbare datum of middag zou de app later laten vastlopen, dus het hele rooster weigeren.
     const isGoedeWeek = (w) => (w.datum === undefined || isGeldigeDatum(w.datum))
       && (w.middag === undefined || (Array.isArray(w.middag) && w.middag.length <= MAX_DAG + 1 && w.middag.every((t) => typeof t === "string")));
     if (!geldigeMesos(rooster).every((m) => m.weken.every(isGoedeWeek))) throw new RoosterFout();
@@ -949,18 +850,12 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     return { d: tekst(les.d), les: tekst(les.les), zone: tekst(les.zone), km: tekst(les.km), opdr: tekst(les.opdr), uitleg: tekst(les.uitleg).slice(0, MAX_UITLEG) };
   }
 
-  // Theorie in de middag (uit de planner): één per dag, te loggen als gedaan/niet gedaan zonder zwaarte en minuten, dus zonder belasting.
   const THEORIE_NR = "T";
   const THEORIE = "Theorie";
   const MAX_ONDERWERP = 80;
   const isTheorieNr = (nr) => nr === THEORIE_NR;
-  // Een middag met meer dan 7 dagen is geen geldig planner-veld: dan geen theorie (de marinier-app weigert zo'n rooster; Groepen toont alleen de lessen).
   const theorieVan = (week, dag) => (week && Array.isArray(week.middag) && week.middag.length <= MAX_DAG + 1 && typeof week.middag[dag] === "string" ? week.middag[dag].trim().slice(0, MAX_ONDERWERP) : "");
 
-  /**
-   * De week als lijst voor het scherm: per dag de geplande les, de theorie van de middag (als die er is), plus lessen
-   * die wel gelogd zijn maar niet meer in het rooster staan (vervallen).
-   */
   function weekItems(rooster, meso, week, log) {
     const mesoNaam = String(meso.naam);
     const wk = String(week.wk);
@@ -970,7 +865,7 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     });
     return dagNamen(meso).flatMap((dagNaam, dag) => {
       const ruw = (week.dagen || [])[dag];
-      const nr = ruw && String(ruw) !== THEORIE_NR ? String(ruw) : null;   // "T" is gereserveerd voor theorie
+      const nr = ruw && String(ruw) !== THEORIE_NR ? String(ruw) : null;
       const onderwerp = theorieVan(week, dag);
       const gepland = [
         ...(nr ? [item(dag, dagNaam, nr, lesVan(rooster, nr), false)] : []),
@@ -986,11 +881,9 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
   }
 
   const MAX_DAG = 6;
-  /** Beheer: het rooster teruggebracht tot wat nodig is om open lessen te tonen: per meso en week de geplande lessen. */
   function planVan(rooster) {
     const lessenVan = (meso, week) => weekItems(rooster, meso, week, leegLog()).filter((i) => i.nr && i.dag <= MAX_DAG)
       .map((i) => ({ dag: i.dag, nr: i.nr, d: i.les ? i.les.d : "", les: i.les ? i.les.les : "" }));
-    // metTheorie: dit plan kent theorie (versie van 03-12-2026). Een plan van daarvoor heeft geen theorie, ook als het rooster die wel had.
     return { gemaakt: tekst(rooster.gemaakt), metTheorie: true, mesos: geldigeMesos(rooster).map((meso) => ({ naam: String(meso.naam),
       weken: meso.weken.map((week) => ({ wk: String(week.wk), lessen: lessenVan(meso, week) })) })) };
   }
@@ -1000,7 +893,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     return /^\d{1,4}$/.test(s) ? Number(s) : null;
   }
 
-  /** Controleert wat de marinier invult. Bij theorie alleen gedaan/niet. Geeft { ok, waarde } of { ok: false, melding }. */
   function valideerInvoer(invoer, isTheorie) {
     if (invoer.status === STATUS_NIET) return { ok: true, waarde: { status: STATUS_NIET, zwaarte: null, minuten: null } };
     if (invoer.status !== STATUS_GEDAAN) return { ok: false, melding: "Kies eerst 'Gedaan' of 'Niet gedaan'." };
@@ -1012,7 +904,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     return { ok: true, waarde: { status: STATUS_GEDAAN, zwaarte, minuten } };
   }
 
-  /** Legt een les vast. `item` komt uit weekItems, `waarde` uit valideerInvoer, `fit` is een activiteit of null. */
   function metLog(log, mesoNaam, wk, item, waarde, nuIso, fit) {
     const regel = {
       ...waarde, meso: String(mesoNaam), wk: String(wk), dag: item.dag, nr: item.nr,
@@ -1034,8 +925,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
   const afstandVan = (regel) => (regel && regel.fit && typeof regel.fit.afstandM === "number" ? regel.fit.afstandM : 0);
   const belastingVan = (regel) => (regel && regel.status === STATUS_GEDAAN && regel.zwaarte && regel.minuten ? regel.zwaarte * regel.minuten : 0);
 
-  /** Totalen van een week. Belasting = zwaarte x minuten, opgeteld. */
-  // Ring en "gedaan" tellen alleen lessen; theorie is een eigen lijn (theorieGepland/theorieGedaan), zonder belasting.
   function weekTotaal(items) {
     const isGedaan = (i) => i.log && i.log.status === STATUS_GEDAAN;
     const gepland = items.filter((i) => i.nr && !i.isVervallen && !i.isTheorie);
@@ -1046,14 +935,13 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
       gedaan: gepland.filter(isGedaan).length,
       theorieGepland: theorie.length,
       theorieGedaan: theorie.filter(isGedaan).length,
-      vervallenGedaan: gedaan.filter((i) => i.isVervallen).length,   // niet in de ring, wel in minuten en belasting
+      vervallenGedaan: gedaan.filter((i) => i.isVervallen).length,
       minuten: gedaan.reduce((som, i) => som + (i.log.minuten || 0), 0),
       belasting: gedaan.reduce((som, i) => som + belastingVan(i.log), 0),
       afstandM: gedaan.reduce((som, i) => som + afstandVan(i.log), 0)
     };
   }
 
-  /** Belasting en minuten per week van één meso, voor de trendgrafiek. */
   function mesoTrend(rooster, meso, log) {
     return meso.weken.map((week) => {
       const totaal = weekTotaal(weekItems(rooster, meso, week, log));
@@ -1061,28 +949,21 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     });
   }
 
-  /* ---------- agenda: datums uit de planner ---------- */
-  // Een week uit de planner heeft `datum`: de maandag als "JJJJ-MM-DD". Roosters uit het FTS-overzicht hebben geen datums.
   const DATUM = /^\d{4}-\d{2}-\d{2}$/;
   const DAG_MS = 864e5;
-  /** Alleen een echte kalenderdatum ("2027-02-30" en "9999-99-99" niet). */
   function isGeldigeDatum(v) {
     if (typeof v !== "string" || !DATUM.test(v)) return false;
     const ms = Date.parse(v + "T00:00:00Z");
     return !Number.isNaN(ms) && new Date(ms).toISOString().slice(0, 10) === v;
   }
   const maandagMs = (week) => (week && isGeldigeDatum(week.datum) ? Date.parse(week.datum + "T00:00:00Z") : null);
-  /** Datum van een dag in de week als "JJJJ-MM-DD", of null zonder datum. */
   function dagDatum(week, dag) {
     const ms = maandagMs(week);
     return ms === null ? null : new Date(ms + dag * DAG_MS).toISOString().slice(0, 10);
   }
   const MAANDEN = ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];
-  /** "2027-01-04" -> "4 jan". */
   const datumKort = (iso) => (DATUM.test(String(iso)) ? Number(iso.slice(8, 10)) + " " + MAANDEN[Number(iso.slice(5, 7)) - 1] : "");
-  /** Datum van vandaag op dit toestel als "JJJJ-MM-DD" (eigen tijdzone). */
   const vandaagIso = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-  /** De week waarin `vandaag` ("JJJJ-MM-DD") valt: { meso, week } of null. */
   function lopendeWeek(rooster, vandaag) {
     const nu = DATUM.test(String(vandaag)) ? Date.parse(vandaag + "T00:00:00Z") : NaN;
     if (Number.isNaN(nu)) return null;
@@ -1102,20 +983,15 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
 })(typeof globalThis !== "undefined" ? globalThis : this);
 
 "use strict";
-/*
- * Grafiek: tekent grafieken als SVG, zonder bibliotheek. Elke grafiek heeft één
- * meetwaarde en één as. Aanraken of eroverheen bewegen toont de waarde op dat
- * moment. Tekst gebruikt de tekstkleuren; alleen de lijn of balk heeft kleur.
- */
 (function (root) {
   const NS = "http://www.w3.org/2000/svg";
-  const B = 320;                 // tekenbreedte (schaalt mee met het scherm)
+  const B = 320;
   const H_LIJN = 118, H_TREND = 112;
-  const BOVEN = 10, ONDER = 20;  // ruimte boven de lijn en voor de tijd-as
+  const BOVEN = 10, ONDER = 20;
   const MAX_STAAF = 28;
   const UITSCHIETER_DEEL = 0.02;
   const RING = 124, RING_STRAAL = 50;
-  let volgnummer = 0;            // voor unieke namen van kleurverlopen binnen de pagina
+  let volgnummer = 0;
 
   function svg(tag, attrs, ...kids) {
     const n = document.createElementNS(NS, tag);
@@ -1135,15 +1011,10 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
   const isGetal = (v) => typeof v === "number" && Number.isFinite(v);
   const tekstNode = (x, y, tekst, anker) => svg("text", { x, y, "text-anchor": anker || "start", class: "gtekst" }, document.createTextNode(tekst));
 
-  /**
-   * Lijngrafiek over de tijd.
-   * opties: { titel, waarden[], stapSec, tekst(v), tijdTekst(sec), samenvatting, isOmgekeerd, isBegrensd }
-   */
   function lijn(opties) {
     const { waarden, stapSec } = opties;
     const geldig = waarden.filter(isGetal);
     if (geldig.length < 2) return null;
-    // Bij tempo drukt één stilstand de hele lijn plat: schaal dan op de middelste 96% en knip de uitschieters af.
     const gesorteerd = [...geldig].sort((a, b) => a - b);
     const rand = opties.isBegrensd ? Math.floor(gesorteerd.length * UITSCHIETER_DEEL) : 0;
     const laag = gesorteerd[rand], hoog = gesorteerd[gesorteerd.length - 1 - rand];
@@ -1154,7 +1025,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
       const deel = Math.max(0, Math.min(1, (v - laag) / bereik));
       return opties.isOmgekeerd ? yBoven + deel * (yOnder - yBoven) : yOnder - deel * (yOnder - yBoven);
     };
-    // Lijn, en per aaneengesloten stuk een vlak eronder (bij een gat in de meting loopt het vlak niet door).
     let pad = "", vlak = "", isLos = true, laatsteX = 0;
     const sluit = () => { if (!isLos) vlak += "L" + laatsteX.toFixed(1) + " " + yOnder + "Z"; };
     waarden.forEach((v, i) => {
@@ -1205,12 +1075,10 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     }
     tekening.addEventListener("pointerdown", toon);
     tekening.addEventListener("pointermove", toon);
-    // Met de muis verdwijnt de waarde bij weggaan; op een aanraakscherm blijft hij staan na het optillen.
     tekening.addEventListener("pointerleave", (ev) => { if (ev.pointerType === "mouse") verberg(); });
     return html("div", { class: "grafiek" }, html("div", { class: "gkop" }, html("b", { text: opties.titel }), uitlees), tekening);
   }
 
-  /** Liggende balken: tijd per hartslagzone. `resultaat` komt uit Analyse.zoneTijden. */
   function zones(resultaat, duurTekst) {
     const totaal = resultaat.totaalSec || 1;
     const langste = Math.max(1, ...resultaat.zones.map((z) => z.sec));
@@ -1226,7 +1094,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     return html("div", { class: "zones", role: "table", "aria-label": "Tijd per hartslagzone" }, ...rijen, onder);
   }
 
-  /** Staafgrafiek: belasting per week. Tikken op een week roept opKies(wk) aan. */
   function trend(weken, huidigeWk, opKies) {
     const hoogste = Math.max(1, ...weken.map((w) => w.belasting));
     const kolom = B / weken.length;
@@ -1253,7 +1120,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     return html("div", { class: "grafiek" }, svg("svg", { viewBox: "0 0 " + B + " " + H_TREND, role: "group", "aria-label": "Belasting per week" }, ...delen));
   }
 
-  /** Ring: welk deel (0..1) is gedaan. De tekst erin zet de app er zelf overheen. */
   function ring(deel, omschrijving) {
     const omtrek = 2 * Math.PI * RING_STRAAL, midden = RING / 2;
     const stuk = Math.max(0, Math.min(1, deel)) * omtrek;
@@ -1267,20 +1133,12 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
 })(typeof globalThis !== "undefined" ? globalThis : this);
 
 "use strict";
-/*
- * Brievenbus: de marinier versleutelt zijn log met de publieke sleutel van de
- * groep; alleen Beheer, met de privésleutel, kan het openen. Groepsgenoten
- * kunnen elkaars logbestand dus niet lezen.
- * ECDH P-256 (eenmalige sleutel per bestand) -> HKDF-SHA256 -> AES-GCM-256.
- * De privésleutel staat alleen versleuteld op schijf, onder het
- * instructeurswachtwoord (PBKDF2 600.000 rondes, zoals de MPT-bestanden).
- */
 (function (root) {
   const FORMAAT_LOG_UIT = "mpt-log-uit";
   const FORMAAT_SLEUTEL = "mpt-brievenbus-sleutel";
   const ITER = 600000;
   const CURVE = { name: "ECDH", namedCurve: "P-256" };
-  const PUBLIEK_BYTES = 65;       // ongecomprimeerd P-256-punt
+  const PUBLIEK_BYTES = 65;
   const MIN_WACHTWOORD = 10;
   const CODE_PATROON = /^[A-Z0-9]{1,10}$/;
   const HKDF_INFO = "mpt-log-uit v1";
@@ -1324,7 +1182,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     return crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: ITER, hash: "SHA-256" }, basis, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
   }
 
-  /** Beheer: maakt een nieuwe brievenbus. Geeft het sleutelbestand (privésleutel versleuteld onder het wachtwoord). */
   async function maakBrievenbus(code, wachtwoord, gemaakt) {
     if (!isTekst(wachtwoord) || wachtwoord.length < MIN_WACHTWOORD) throw new BusFout("KORT");
     const paar = await crypto.subtle.generateKey(CURVE, true, ["deriveBits"]);
@@ -1344,7 +1201,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     return w;
   }
 
-  /** Beheer: opent de brievenbus met het instructeurswachtwoord. De privésleutel blijft alleen in geheugen. */
   async function openBrievenbus(w, wachtwoord) {
     controleerSleutelBestand(w);
     try {
@@ -1354,7 +1210,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     } catch (_) { throw new BusFout("WACHTWOORD"); }
   }
 
-  /** Marinier: versleutelt de inhoud voor de brievenbus. Geeft het logbestand. */
   async function versleutelVoorBus(inhoud, publiekB64, code, gemaakt) {
     const publiek = await importeerPubliek(publiekB64);
     const eenmalig = await crypto.subtle.generateKey(CURVE, true, ["deriveBits"]);
@@ -1372,7 +1227,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     return w;
   }
 
-  /** Beheer: opent een logbestand met de geopende brievenbus. */
   async function openLogBestand(w, bus) {
     controleerLogBestand(w);
     try {
@@ -1389,13 +1243,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
 })(typeof globalThis !== "undefined" ? globalThis : this);
 
 "use strict";
-/*
- * Testuitslag: testwaarden bij de testlessen (1.00 looptest 200/600/1000 m, 1.00b 5 km, 5.00 bench/deadlift/pull-ups).
- * 5.00 heeft ook het lichaamsgewicht (zelfde week als de tests). De instructeur vult ze in op de tablet (Les), de marinier op zijn telefoon (lesscherm). Op het dashboard tellen de
- * waarden van de tablet meteen; die van de marinier pas na Akkoord. "Naar Excel" maakt een .csv voor de macro
- * "Testuitslagen inlezen" (INVOER). De doeltijden veranderen pas na een nieuwe export en een nieuw groepsbestand.
- * Functies wijzigen hun invoer niet.
- */
 (function (root) {
   const VELDEN = Object.freeze({
     t200: Object.freeze({ label: "200 m", soort: "tijd", grens: [20, 120] }),
@@ -1407,22 +1254,19 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     dlKg: Object.freeze({ label: "Deadlift kg", soort: "kg", grens: [10, 400] }),
     dlReps: Object.freeze({ label: "Deadlift herhalingen", soort: "aantal", grens: [1, 20] }),
     pullups: Object.freeze({ label: "Pull-ups", soort: "aantal", grens: [0, 60] }),
-    gewicht: Object.freeze({ label: "Lichaamsgewicht kg", soort: "kg", grens: [40, 200] })   // INVOER kolom E, voor de relatieve scores
+    gewicht: Object.freeze({ label: "Lichaamsgewicht kg", soort: "kg", grens: [40, 200] })
   });
-  // Lesnummer (zoals in het FTS-overzicht) -> velden. 1.00b staat (nog) niet in het FTS-overzicht.
   const TESTLESSEN = Object.freeze({ "1.00": Object.freeze(["t200", "t600", "t1000"]), "1.00b": Object.freeze(["t5000"]),
     "5.00": Object.freeze(["gewicht", "benchKg", "benchReps", "dlKg", "dlReps", "pullups"]) });
-  // Kg en herhalingen horen bij elkaar (1RM = kg x (1 + reps/30)): allebei of geen van beide, en samen de nieuwste.
   const PAREN = Object.freeze([Object.freeze(["benchKg", "benchReps"]), Object.freeze(["dlKg", "dlReps"])]);
   const VOLGORDE = Object.freeze(["t200", "t600", "t1000", "t5000", "benchKg", "benchReps", "dlKg", "dlReps", "pullups", "gewicht"]);
-  // Groepen die samen gekozen worden voor Excel: een paar, of één los veld.
   const DELEN = Object.freeze([["t200"], ["t600"], ["t1000"], ["t5000"], ...PAREN, ["pullups"], ["gewicht"]]);
-  const MAX_PERSONEN = 200;     // per les, zoals Les.MAX_AANWEZIG
-  const MAX_ZELF = 50;          // testregels in één logbestand
+  const MAX_PERSONEN = 200;
+  const MAX_ZELF = 50;
   const MAX_BESLUITEN = 5000;
   const VNR_PATROON = /^\d{3,10}$/;
   const CSV_KOP = "COMBATREADY testuitslagen";
-  const CSV_VERSIE = 2;   // 2: met gewicht (versie 1 had die kolom niet)
+  const CSV_VERSIE = 2;
   const CSV_KOLOMMEN = Object.freeze(["vnr", "testdatum", "200m", "600m", "1000m", "5km", "bench_kg", "bench_reps", "dl_kg", "dl_reps", "pullups", "gewicht"]);
   const STATUS = Object.freeze({ GEZIEN: "gezien", WACHT: "wacht", AKKOORD: "akkoord", GEWEIGERD: "geweigerd" });
 
@@ -1434,7 +1278,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
   const natuurlijk = (a, b) => String(a).localeCompare(String(b), "nl", { numeric: true });
   const tweeCijfers = (n) => String(n).padStart(2, "0");
 
-  /** Velden van een testles, of null als het geen testles is. */
   function veldenVan(nr) {
     const n = tekst(nr, 10).trim().toLowerCase();
     const k = Object.keys(TESTLESSEN).find((x) => x.toLowerCase() === n);
@@ -1443,7 +1286,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
   const isTestles = (nr) => veldenVan(nr) !== null;
 
   const mmss = (s) => Math.floor(s / 60) + ":" + tweeCijfers(s % 60);
-  /** "3:08" (ook "3.08" of "3,08": het cijferklavier van een telefoon heeft geen dubbele punt) of "45" (seconden) -> seconden. */
   function leesTijd(v) {
     const t = tekst(v, 12).trim();
     let m = /^(\d{1,2})[:.,]([0-5]\d)$/.exec(t);
@@ -1451,42 +1293,36 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     m = /^(\d{1,3})$/.exec(t);
     return m ? Number(m[1]) : null;
   }
-  const MAX_TIJDCIJFERS = 4;   // mm:ss
-  /** Tablet: alleen cijfers typen, de dubbele punt komt vanzelf ("3" -> "0:03", "308" -> "3:08"). Alleen nullen = leeg. */
+  const MAX_TIJDCIJFERS = 4;
   function autoTijd(v) {
     const cijfers = tekst(v, 20).replace(/\D/g, "").replace(/^0+/, "").slice(0, MAX_TIJDCIJFERS);
     if (!cijfers) return "";
     const min = cijfers.length > 2 ? Number(cijfers.slice(0, -2)) : 0;
     return min + ":" + cijfers.slice(-2).padStart(2, "0");
   }
-  /** Telefoon: minuten en seconden in twee vakjes -> "m:ss" (leeg als beide leeg; seconden met één cijfer krijgen een 0 ervoor). */
   function tijdUitDelen(min, sec) {
     const m = tekst(min, 4).trim(), s = tekst(sec, 4).trim();
     if (!m && !s) return "";
     return (m || "0") + ":" + (s || "0").padStart(2, "0");
   }
-  /** Telefoon: hoeveel cijfers het minutenvak van deze tijd mag hebben (200 m en 600 m: 1, 1000 m en 5 km: 2). */
   const maxMinuten = (veld) => Math.floor(VELDEN[veld].grens[1] / 60);
   const minutenCijfers = (veld) => String(maxMinuten(veld)).length;
-  /** Telefoon: is het minutenvak af, zodat hij door kan naar de seconden? "0" altijd; "1" bij 1000 m nog niet (kan 10 worden). */
   function minutenKlaar(veld, t) {
     const s = tekst(t, 4);
     if (!/^\d+$/.test(s)) return false;
     return s.length >= minutenCijfers(veld) || s === "0" || Number(s) * 10 > maxMinuten(veld);
   }
-  /** Omgekeerd: "3:08" -> { min: "3", sec: "08" } om de vakjes te vullen. */
   function delenVanTijd(t) {
     const m = /^(\d{1,2})[:.,](\d{2})$/.exec(tekst(t, 12).trim());
     return m ? { min: String(Number(m[1])), sec: m[2] } : { min: "", sec: "" };
   }
   function leesKg(v) {
     const t = tekst(v, 12).trim();
-    if (!/^\d{1,3}(?:[.,]\d)?$/.test(t)) return null;   // hooguit één decimaal: 102,5
+    if (!/^\d{1,3}(?:[.,]\d)?$/.test(t)) return null;
     return Number(t.replace(",", "."));
   }
   const leesAantal = (v) => { const t = tekst(v, 6).trim(); return /^\d{1,2}$/.test(t) ? Number(t) : null; };
 
-  /** Waarde voor op het scherm of in het invulveld. */
   function waardeTekst(veld, w) {
     const s = VELDEN[veld].soort;
     if (s === "tijd") return mmss(w);
@@ -1510,10 +1346,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     return w;
   }
 
-  /**
-   * Invoer van het scherm (veld -> tekst) naar waarden. Leeg = niets ingevuld (null).
-   * Gooit TestFout met een melding die zegt welk veld en wat mag.
-   */
   function leesInvoer(nr, invoer) {
     const velden = veldenVan(nr);
     if (!velden) throw new TestFout("Dit is geen testles.");
@@ -1531,7 +1363,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     return Object.keys(uit).length ? controleerParen(uit) : null;
   }
 
-  /** Waarden uit een bestand: alleen de velden van die testles, binnen de grenzen, minstens één. */
   function controleerWaarden(nr, w) {
     const velden = veldenVan(nr);
     if (!velden || !w || typeof w !== "object" || Array.isArray(w)) throw new TestFout("Testuitslag met een onbekende opbouw.");
@@ -1540,7 +1371,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     return controleerParen(Object.fromEntries(velden.filter((k) => heeft(w, k)).map((k) => [k, w[k]])));
   }
 
-  /** Tablet: { vnr: waarden } bij een les; alleen aanwezigen. Geeft een schone kopie of gooit TestFout. */
   function controleerTesten(nr, testen, aanwezig) {
     if (!testen || typeof testen !== "object" || Array.isArray(testen)) throw new TestFout("Testuitslagen met een onbekende opbouw.");
     const vnrs = Object.keys(testen);
@@ -1549,15 +1379,10 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
   }
 
   const VROEGSTE_DATUM = Date.parse("2020-01-01T00:00:00Z");
-  const MAX_VOORUIT_MS = 24 * 3600 * 1000;   // zelfde speling als bij het logbestand
+  const MAX_VOORUIT_MS = 24 * 3600 * 1000;
   const ISO_TIJD = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/;
-  /** Datum zoals de app hem maakt (toISOString), vanaf 2020 en hooguit 24 uur vooruit. */
   const isTestDatum = (d, nu) => typeof d === "string" && ISO_TIJD.test(d) && Date.parse(d) >= VROEGSTE_DATUM && Date.parse(d) <= nu + MAX_VOORUIT_MS;
 
-  /**
-   * Marinier: testregels in het logbestand [{ meso, wk, dag, nr, datum, waarden }]. `nu` = tijd van inlezen (ms).
-   * Elke les hooguit één keer; datum zoals de app hem maakt.
-   */
   function controleerZelf(lijst, nu) {
     if (!Array.isArray(lijst) || lijst.length > MAX_ZELF) throw new TestFout("Testuitslagen met een onbekende opbouw.");
     const tijd = typeof nu === "number" && isFinite(nu) ? nu : Date.now();
@@ -1573,7 +1398,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     });
   }
 
-  /** Korte tekst: "200 m 0:31 · 600 m 1:55" / "Bench press 100 kg × 3 · Pull-ups 12". */
   function samenvatting(w) {
     const delen = [];
     for (const veld of VOLGORDE) {
@@ -1586,16 +1410,9 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     return delen.join(" · ");
   }
 
-  /* ---------- dashboard: welke waarden tellen ---------- */
   const gesorteerd = (w) => VOLGORDE.filter((k) => heeft(w, k)).map((k) => [k, w[k]]);
-  /** Sleutel van één testregel; met datum en waarden erin, zodat een gewijzigde uitslag opnieuw beoordeeld moet worden. */
   const sleutelVan = (r) => JSON.stringify([r.bron, r.vnr, r.herkomst, r.nr, r.datum, gesorteerd(r.waarden)]);
 
-  /**
-   * Alle testregels van een groep. `lessen`: gecontroleerde lessen van de tablet (met `testen`); `inhouden`: logbestanden
-   * (nieuwste per V-nummer, met `testen`); `besluiten`: { sleutel: "akkoord" | "geweigerd" }.
-   * Geeft [{ sleutel, vnr, nr, datum, bron: "tablet"|"zelf", les, waarden, status }], nieuwste eerst.
-   */
   function regels(lessen, inhouden, besluiten) {
     const b = besluiten && typeof besluiten === "object" ? besluiten : {};
     const uit = [];
@@ -1617,16 +1434,8 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
   }
   const telt = (r) => r.status === STATUS.GEZIEN || r.status === STATUS.AKKOORD;
 
-  /** Lokale datum "jjjj-mm-dd" van een ISO-tijd. */
   const datumVan = (iso) => { const d = new Date(iso); return d.getFullYear() + "-" + tweeCijfers(d.getMonth() + 1) + "-" + tweeCijfers(d.getDate()); };
 
-  /**
-   * Per V-nummer de waarden voor Excel: van ALLE regels die tellen per veld (of paar) de nieuwste.
-   * Met `alGehad` (Set van sleutels die al in een Excel-bestand stonden) alleen de delen waarvan de nieuwste nog niet
-   * in Excel stond; een oudere uitslag die later akkoord krijgt, vervangt zo nooit een nieuwere die al in Excel staat.
-   * Testdatum = de nieuwste datum van wat meegaat. Geeft [{ vnr, testdatum, waarden, sleutels }]; sleutels = alle regels
-   * die tellen bij dat V-nummer (ook een oudere die door een nieuwere is vervangen), zodat ze daarna niet meer als nieuw gelden.
-   */
   function voorExcel(alle, alGehad) {
     const gehad = alGehad instanceof Set ? alGehad : null;
     const perVnr = new Map();
@@ -1645,17 +1454,14 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     }
     return uit;
   }
-  /** Sleutels van regels die tellen en nog niet in een Excel-bestand stonden (ook als ze door een nieuwere vervangen zijn). */
   const nogNietInExcel = (alle, alGehad) => alle.filter((r) => telt(r) && !alGehad.has(r.sleutel)).map((r) => r.sleutel);
 
-  /** Tekst van het .csv-bestand voor de Excel-macro. Tijden m:ss, kg met een punt, datum jjjj-mm-dd. */
   function csv(rijen, code, nu) {
     const cel = (w, veld) => (heeft(w, veld) ? (VELDEN[veld].soort === "tijd" ? mmss(w[veld]) : String(w[veld])) : "");
     const regelsTekst = rijen.map((r) => [r.vnr, r.testdatum, ...VOLGORDE.map((v) => cel(r.waarden, v))].join(";"));
     return [CSV_KOP + ";" + CSV_VERSIE + ";" + tekst(code, 10) + ";" + (nu || new Date()).toISOString(), CSV_KOLOMMEN.join(";"), ...regelsTekst].join("\r\n") + "\r\n";
   }
 
-  /** Bewaarde besluiten en wat al naar Excel ging, gecontroleerd. */
   function controleerBesluiten(x) {
     const b = x && typeof x === "object" && x.besluiten && typeof x.besluiten === "object" && !Array.isArray(x.besluiten) ? x.besluiten : {};
     const schoon = Object.fromEntries(Object.entries(b).filter(([, w]) => w === STATUS.AKKOORD || w === STATUS.GEWEIGERD).slice(0, MAX_BESLUITEN));
@@ -1671,20 +1477,15 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
 })(typeof globalThis !== "undefined" ? globalThis : this);
 
 "use strict";
-/*
- * Overzicht: wat de marinier inlevert en wat Beheer daarvan laat zien.
- * Het logbestand bevat per les alleen: gedaan/niet, zwaarte en duur.
- * Niets uit het horloge. Functies wijzigen hun invoer niet.
- */
 (function (root) {
   const FORMAAT_INHOUD = "mpt-log-inhoud";
   const STATUS_GEDAAN = "gedaan";
   const STATUS_NIET = "niet";
-  const STATUS_OPEN = "open";      // alleen in Beheer: gepland in het rooster, niets gelogd
+  const STATUS_OPEN = "open";
   const MAX_REGELS = 5000;
   const MAX_MINUTEN = 600;
   const VNR_PATROON = /^\d{3,10}$/;
-  const MAX_VOORUIT_MS = 24 * 60 * 60 * 1000;   // speling voor een telefoonklok die voorloopt
+  const MAX_VOORUIT_MS = 24 * 60 * 60 * 1000;
 
   class OverzichtFout extends Error {
     constructor(melding) { super(melding); this.name = "OverzichtFout"; }
@@ -1693,26 +1494,17 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
   const natuurlijk = (a, b) => a.localeCompare(b, "nl", { numeric: true });
   const geldigVnr = (v) => { const s = tekst(v, 20).trim(); return VNR_PATROON.test(s) ? s : null; };
 
-  // Alleen deze velden gaan mee. `fit` (horloge) wordt hier bewust niet genoemd.
   function regelVan(e) {
     const isGedaan = e.status === STATUS_GEDAAN;
     return { meso: tekst(e.meso, 60), wk: tekst(e.wk, 10), dag: e.dag, nr: tekst(e.nr, 10), d: tekst(e.d, 60), les: tekst(e.les, 120),
       status: isGedaan ? STATUS_GEDAAN : STATUS_NIET, zwaarte: isGedaan ? e.zwaarte : null, minuten: isGedaan ? e.minuten : null };
   }
 
-  // Theorie (middag, uit de planner) heeft lesnummer "T" en geen zwaarte of minuten. Het staat in een eigen veld `theorie`,
-  // zodat een oudere versie van Beheer het logbestand nog steeds aanneemt (die kent alleen `regels` en negeert de rest).
   const THEORIE_NR = "T";
   const MAX_THEORIE = 1000;
   const isTheorie = (r) => r.nr === THEORIE_NR;
-  /** Tekst achter de les in Logs en dashboard als een regel niet (meer) in het plan staat. */
   const vervallenTekst = (r) => (r.isOudPlan ? " · lees het rooster opnieuw in" : r.isVervallen ? " · vervallen in het rooster" : "");
 
-  /** Marinier: maakt de inhoud van het logbestand uit het logboek. */
-  /**
-   * `roosterGemaakt`: datum van het rooster op de telefoon ("dd-mm-jjjj uu:mm"). Gaat mee zodat Logs en dashboard zien
-   * wie nog met een ouder rooster werkt. Oudere Beheer-versies negeren het veld.
-   */
   function maakInhoud(log, code, vnr, gemaaktIso, roosterGemaakt) {
     const alle = Object.values(log.items).map(regelVan);
     const theorie = alle.filter(isTheorie).map((r) => ({ ...r, zwaarte: null, minuten: null }));
@@ -1722,8 +1514,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
       ...(testen.length ? { testen } : {}) };
   }
 
-  // Eigen testuitslagen van de marinier (testlessen 1.00, 1.00b, 5.00) staan in een eigen veld `testen`, met de datum van invullen.
-  // Oudere Beheer-versies negeren het veld. Op het dashboard tellen ze pas na Akkoord van de instructeur.
   const testModule = () => root.Testuitslag || (typeof require === "function" ? require("./testuitslag.js") : null);
   function testenVan(log) {
     const T = testModule();
@@ -1732,16 +1522,14 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     for (const e of Object.values(log.items)) {
       if (!e || e.status !== STATUS_GEDAAN || !e.test || !T.isTestles(e.nr) || !T.isTestDatum(e.gewijzigd, Date.now())) continue;
       try { uit.push({ meso: tekst(e.meso, 60), wk: tekst(e.wk, 10), dag: e.dag, nr: tekst(e.nr, 10), datum: tekst(e.gewijzigd, 40), waarden: T.controleerWaarden(e.nr, e.test) }); }
-      catch (_) { /* onbruikbare waarde: niet meesturen */ }
+      catch (_) {   }
     }
     return uit.slice(0, T.MAX_ZELF);
   }
 
-  // Roosterdatum zoals in de bestanden ("dd-mm-jjjj" met eventueel " uu:mm") als sorteerbare tekst, of null.
   const MAX_DATUMTEKST = 40, MIN_JAAR = 2020;
   function roosterVolgorde(gemaakt) {
     if (typeof gemaakt !== "string" || gemaakt.length > MAX_DATUMTEKST) return null;
-    // Precies "dd-mm-jjjj" of "dd-mm-jjjj uu:mm", een echte datum en tijd, en niet verder dan volgend jaar (geen 2099).
     const m = /^(\d\d)-(\d\d)-(\d{4})(?: (\d\d):(\d\d))?$/.exec(gemaakt);
     if (!m) return null;
     const [d, mnd, j, u, min] = [m[1], m[2], m[3], m[4] || "00", m[5] || "00"].map(Number);
@@ -1750,18 +1538,10 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     if (!isEcht || j < MIN_JAAR || j > new Date().getFullYear() + 1) return null;
     return m[3] + m[2] + m[1] + (m[4] || "00") + (m[5] || "00");
   }
-  /**
-   * Werkt deze marinier met een ouder rooster dan het rooster op deze pc? true/false, of null als het niet te zeggen is
-   * (logbestand van een oudere app zonder roosterdatum, of geen rooster op de pc).
-   */
   function isOudRooster(inhoud, plan) {
     const van = roosterVolgorde(inhoud && inhoud.rooster), pc = roosterVolgorde(plan && plan.gemaakt);
     return van && pc ? van < pc : null;
   }
-  /**
-   * Is het rooster op deze pc ouder dan dat van de mariniers? Geeft { aantal, nieuwste } (mariniers met een nieuwer rooster,
-   * nieuwste roosterdatum) of null. Ook als er theorie gelogd is terwijl het bewaarde plan van vóór de theorie is.
-   */
   function pcRoosterOuder(inhouden, plan) {
     if (!plan) return null;
     const pc = roosterVolgorde(plan.gemaakt);
@@ -1775,7 +1555,7 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
   const isGeheel = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
   function controleerRegel(r) {
     const isBasis = r && typeof r === "object" && typeof r.meso === "string" && typeof r.wk === "string" && isGeheel(r.dag, 0, 6) && typeof r.nr === "string";
-    if (!isBasis || isTheorie(r)) return null;   // theorie hoort in het veld `theorie`
+    if (!isBasis || isTheorie(r)) return null;
     if (r.status === STATUS_NIET) return { ...regelVan(r), zwaarte: null, minuten: null };
     if (r.status !== STATUS_GEDAAN || !isGeheel(r.zwaarte, 1, 10) || !isGeheel(r.minuten, 1, MAX_MINUTEN)) return null;
     return regelVan(r);
@@ -1786,7 +1566,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     return { ...regelVan(r), zwaarte: null, minuten: null };
   }
 
-  /** Beheer: controleert een ontsleuteld logbestand. Vreemde invoer wordt geweigerd, niet gerepareerd. `nuMs` is de tijd van nu. */
   function controleerInhoud(x, verwachteCode, nuMs) {
     const isGoed = x && typeof x === "object" && x.formaat === FORMAAT_INHOUD && x.versie === 1 && Array.isArray(x.regels) && x.regels.length <= MAX_REGELS && typeof x.gemaakt === "string";
     if (!isGoed) throw new OverzichtFout("Dit logbestand heeft een onbekende opbouw.");
@@ -1803,14 +1582,12 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     if (x.testen !== undefined) {
       const T = testModule();
       try { testen = T ? T.controleerZelf(x.testen, typeof nuMs === "number" ? nuMs : Date.now()) : null; } catch (_) { throw new OverzichtFout("Dit logbestand bevat ongeldige testuitslagen."); }
-      // Een testuitslag hoort bij een les die in hetzelfde bestand als gedaan staat.
       const gedaan = new Set(regels.filter((r) => r.zwaarte !== null).map((r) => JSON.stringify([r.meso, r.wk, r.dag, r.nr])));
       if (testen && testen.some((t) => !gedaan.has(JSON.stringify([t.meso, t.wk, t.dag, t.nr])))) throw new OverzichtFout("Dit logbestand bevat ongeldige testuitslagen.");
     }
     return { code: String(x.code || ""), vnr, gemaakt: x.gemaakt, regels, ...(roosterVolgorde(x.rooster) ? { rooster: x.rooster } : {}), ...(testen && testen.length ? { testen } : {}) };
   }
 
-  /** Per V-nummer telt alleen het nieuwste bestand. */
   function nieuwstePerPersoon(inhouden) {
     const perVnr = new Map();
     for (const inhoud of inhouden) {
@@ -1820,7 +1597,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     return [...perVnr.values()].sort((a, b) => natuurlijk(a.vnr, b.vnr));
   }
 
-  /** Beheer: controleert het bewaarde plan (zie Logboek.planVan). Geeft een schone kopie of gooit OverzichtFout. */
   function controleerPlan(x) {
     const isObject = (v) => Boolean(v) && typeof v === "object";
     const isLes = (l) => isObject(l) && isGeheel(l.dag, 0, 6) && typeof l.nr === "string";
@@ -1830,14 +1606,12 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     return { gemaakt: tekst(x.gemaakt, 40), metTheorie: x.metTheorie === true, mesos: x.mesos.map((m) => ({ naam: tekst(m.naam, 60),
       weken: m.weken.map((w) => ({ wk: tekst(w.wk, 10), lessen: w.lessen.map((l) => ({ dag: l.dag, nr: tekst(l.nr, 10), d: tekst(l.d, 60), les: tekst(l.les, 120) })) })) })) };
   }
-  /** De geplande lessen van een week volgens het plan, of null als het plan die week niet kent. */
   function geplandeLessen(plan, meso, wk) {
     const m = plan ? plan.mesos.find((x) => x.naam === meso) : null;
     const w = m ? m.weken.find((x) => x.wk === wk) : null;
     return w ? w.lessen : null;
   }
 
-  /** Welke meso's en weken komen in de logs voor, aangevuld met die uit het plan (als dat er is). */
   function mesoWeken(inhouden, plan) {
     const mesos = new Map();
     for (const inhoud of inhouden) for (const r of inhoud.regels) mesos.set(r.meso, (mesos.get(r.meso) || new Set()).add(r.wk));
@@ -1845,10 +1619,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     return [...mesos.entries()].sort((a, b) => natuurlijk(a[0], b[0])).map(([meso, weken]) => ({ meso, weken: [...weken].sort(natuurlijk) }));
   }
 
-  /**
-   * Totalen, lessen en theorie apart (besluit 03-12-2026: theorie is een eigen lijn, de lessen blijven de maatstaf).
-   * `gedaan`/`niet` alleen lessen; `belast` = gedane lessen (voor belasting per les); `theorieGedaan`/`theorieNiet` apart.
-   */
   function totaalVan(regels) {
     const lessen = regels.filter((r) => !isTheorie(r)), theorie = regels.filter(isTheorie);
     const gedaan = lessen.filter((r) => r.status === STATUS_GEDAAN);
@@ -1857,14 +1627,11 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
       minuten: gedaan.reduce((s, r) => s + r.minuten, 0), belasting: gedaan.reduce((s, r) => s + r.zwaarte * r.minuten, 0),
       theorieGedaan, theorieNiet: theorie.length - theorieGedaan };
   }
-  /** Heeft deze rij (uit totaalVan of weekOverzicht) iets gelogd, les of theorie? */
   const heeftLog = (r) => r.gedaan + r.niet + (r.theorieGedaan || 0) + (r.theorieNiet || 0) > 0;
-  /** Gepland in het plan voor deze week, lessen en theorie apart; null als het plan de week niet kent. */
   function geplandAantal(plan, meso, wk) {
     const lessen = geplandeLessen(plan, meso, wk);
     return lessen ? { lessen: lessen.filter((l) => !isTheorie(l)).length, theorie: lessen.filter(isTheorie).length } : null;
   }
-  /** Gedaan van wat in het rooster staat (niet vervallen), lessen en theorie apart. `regels` uit weekRegels. */
   function gedaanInRooster(regels) {
     const telt = regels.filter((r) => r.status === STATUS_GEDAAN && !r.isVervallen);
     return { lessen: telt.filter((r) => !isTheorie(r)).length, theorie: telt.filter(isTheorie).length };
@@ -1872,20 +1639,14 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
   const regelsVan = (inhoud, meso, wk) => inhoud.regels.filter((r) => r.meso === meso && r.wk === wk).sort((a, b) => a.dag - b.dag || natuurlijk(a.nr, b.nr));
 
   const isZelfdeLes = (a, b) => a.dag === b.dag && a.nr === b.nr;
-  /**
-   * De week van één persoon. Met plan: ook de lessen die nog open staan, en
-   * gelogde lessen die niet (meer) in het rooster staan krijgen isVervallen.
-   */
   function weekRegels(inhoud, meso, wk, plan) {
     const regels = regelsVan(inhoud, meso, wk), gepland = geplandeLessen(plan, meso, wk);
     if (!gepland) return regels.map((r) => ({ ...r, isVervallen: false }));
-    // Theorie bij een plan van vóór de theorie: niet echt vervallen; het scherm zegt dat het rooster opnieuw ingelezen moet worden.
     const gelogd = regels.map((r) => ({ ...r, isVervallen: !gepland.some((l) => isZelfdeLes(r, l)), ...(isTheorie(r) && !plan.metTheorie ? { isOudPlan: true } : {}) }));
     const open = gepland.filter((l) => !regels.some((r) => isZelfdeLes(r, l)))
       .map((l) => ({ meso, wk, dag: l.dag, nr: l.nr, d: l.d, les: l.les, status: STATUS_OPEN, zwaarte: null, minuten: null, isVervallen: false }));
     return [...gelogd, ...open].sort((a, b) => a.dag - b.dag || natuurlijk(a.nr, b.nr));
   }
-  /** Eén regel per persoon voor de gekozen week. `open` is het aantal geplande lessen zonder log, of null zonder plan. */
   function weekOverzicht(inhouden, meso, wk, plan) {
     const heeftPlan = geplandeLessen(plan, meso, wk) !== null;
     return inhouden.map((inhoud) => {
@@ -1893,10 +1654,9 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
       const open = regels.filter((r) => r.status === STATUS_OPEN);
       return { vnr: inhoud.vnr, gemaakt: inhoud.gemaakt, rooster: inhoud.rooster || null, oudRooster: isOudRooster(inhoud, plan), ...totaalVan(regels.filter((r) => r.status !== STATUS_OPEN)),
         open: heeftPlan ? open.filter((r) => !isTheorie(r)).length : null, theorieOpen: heeftPlan ? open.filter(isTheorie).length : null,
-        theorieInRooster: heeftPlan ? gedaanInRooster(regels).theorie : null };   // gedaan van gepland: alleen theorie die in het rooster staat (nooit "7/3")
+        theorieInRooster: heeftPlan ? gedaanInRooster(regels).theorie : null };
     });
   }
-  /** Belasting per week van één persoon binnen een meso. */
   function persoonTrend(inhoud, meso, weken) {
     return weken.map((wk) => ({ wk, ...totaalVan(regelsVan(inhoud, meso, wk)) }));
   }
@@ -1907,20 +1667,12 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
 })(typeof globalThis !== "undefined" ? globalThis : this);
 
 "use strict";
-/*
- * Excel: leest het FTS-rooster (.xlsx) zonder bibliotheek. Overgenomen uit de instructie-app (daar en in de
- * gewone app regel voor regel gelijk); alleen ingepakt. Het lezen gebruikt DOMParser en DecompressionStream
- * van de browser; `kies` is los te testen.
- */
 (function (root) {
   class ExcelFout extends Error { constructor(tekst) { super(tekst); this.name = "ExcelFout"; } }
   const dec = new TextDecoder();
   const MAX_LES_RIJEN = 2000, MAX_WEKEN = 80, MAX_PLANNING_RIJ = 400;
   const MAX_UITLEG = 2000, MAX_KOP_KOLOM = 26;
-  // Extra info per les: een kolom in tabblad Lessen met als kop "Toelichting" (mag elke kolom zijn; G-I zijn al in gebruik).
   const UITLEG_KOP = /^\s*toelichting\b/i;
-  // Techniekpunten per krachtoefening: tabblad "Techniek", rij 1 = koppen, vanaf rij 2: A = oefening, B-F = punten
-  // (een punt per cel; meer regels in één cel mag ook, met Enter). Zonder dit tabblad gaat er niets mee.
   const TECHNIEK_BLAD = /^\s*techniek\s*$/i;
   const MAX_TECHNIEK_RIJEN = 60, MAX_PUNTEN = 5, MAX_PUNT = 200, MAX_OEF_NAAM = 60, LAATSTE_PUNT_KOLOM = 6;
 
@@ -1983,10 +1735,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
   const pad = n => String(n).padStart(2, "0");
 
   const KOP_A1 = /^\s*(oefening|naam)/i;
-  /**
-   * Tabblad Techniek: { lijst: [{ naam, punten }], verslag }. Lege rijen en oefeningen zonder punten worden overgeslagen;
-   * een dubbele naam telt één keer. Het verslag zegt wat er wegviel, zodat Bestanden maken het kan melden.
-   */
   function leesTechniekMetVerslag(sheets) {
     const s = sheets.find(x => TECHNIEK_BLAD.test(String(x.naam)));
     const bijna = sheets.map(x => String(x.naam)).filter(n => /techniek/i.test(n) && !TECHNIEK_BLAD.test(n));
@@ -1994,7 +1742,7 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     if (!s) return { lijst: [], verslag };
     const tekstVan = (v) => String(v === undefined ? "" : v).replace(/\s+/g, " ").trim();
     const a1 = tekstVan(s.cells.A1);
-    if (a1 && !KOP_A1.test(a1)) verslag.koprij = a1.slice(0, MAX_OEF_NAAM);   // rij 1 is altijd de koprij
+    if (a1 && !KOP_A1.test(a1)) verslag.koprij = a1.slice(0, MAX_OEF_NAAM);
     const uit = [], gezien = new Set();
     for (let r = 2; r <= MAX_TECHNIEK_RIJEN + 1; r++) {
       const naam = tekstVan(s.cells["A" + r]).slice(0, MAX_OEF_NAAM);
@@ -2028,7 +1776,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
   const gemaaktTekst = (d) => pad(d.getDate()) + "-" + pad(d.getMonth() + 1) + "-" + d.getFullYear() + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
   const isOverzicht = (sheets) => sheets.some(s => s.naam === "Lessen");
 
-  /** Leest het FTS-overzicht: tabblad "Lessen" plus elk tabblad met een blok "Planning". */
   async function leesRooster(buf, bronNaam, nu) { return roosterUitBladen(await readXlsx(buf), bronNaam, nu); }
   function roosterUitBladen(sheets, bronNaam, nu) {
     const les = sheets.find(s => s.naam === "Lessen");
@@ -2037,7 +1784,7 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     let uitlegKol = null;
     for (let c = 1; c <= MAX_KOP_KOLOM && !uitlegKol; c++) if (UITLEG_KOP.test(String(les.cells[colL(c) + "1"] || ""))) uitlegKol = colL(c);
     for (let r = 2; r < MAX_LES_RIJEN; r++) {
-      const nr = lesNr(les.cells["A" + r]); if (nr === "T") continue;   // "T" is gereserveerd voor theorie
+      const nr = lesNr(les.cells["A" + r]); if (nr === "T") continue;
       if (!nr) { if (r > 5 && !les.cells["A" + (r + 1)]) break; continue; }
       const g = k => { const v = les.cells[k + r]; return v === undefined ? "" : String(v); };
       const uitleg = uitlegKol ? g(uitlegKol).trim().slice(0, MAX_UITLEG) : "";
@@ -2062,14 +1809,10 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     const d = nu || new Date();
     const { lijst: techniek, verslag } = leesTechniekMetVerslag(sheets);
     const rooster = { formaat: "mpt-rooster", versie: 1, gemaakt: gemaaktTekst(d), bron: String(bronNaam || ""), lessen, mesos, ...(techniek.length ? { techniek } : {}) };
-    // Verslag van tabblad Techniek alleen voor de melding: niet opsombaar, dus het gaat niet mee in het roosterbestand.
     Object.defineProperty(rooster, "techniekVerslag", { value: Object.freeze(verslag), enumerable: false });
     return rooster;
   }
 
-  /* ---------- planner (FTS Macro/Meso, tabblad "Team detail") ---------- */
-  // De planner geeft per team per kalenderweek de les van de ochtend (lesnummer) en het onderwerp van de middag (theorie).
-  // De inhoud van de lessen komt uit het FTS-overzicht; de planner bepaalt alleen wat wanneer.
   const PLANNER_BLAD = /team\s*detail/i, JAAR_KOP = /^\s*planningsjaar\s*$/i;
   const MAX_LABEL_RIJ = 120, EERSTE_WEEK_KOLOM = 3, MAX_WEEK_KOLOMMEN = 60, MAX_THEORIE = 80;
   const DAGNAAM = /^\s*(maandag|dinsdag|woensdag|donderdag|vrijdag|zaterdag|zondag)\s*$/i;
@@ -2079,13 +1822,11 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
   const celTekst = (v) => (v === undefined || v === null ? "" : String(v)).replace(/\s+/g, " ").trim();
   const isLeeg = (t) => t === "" || t === "0";
 
-  /** Lesnummer uit een plannercel ("4.05\nMarsen", " 1.07Hardlopen", 4.05) of null; `disc` is de tekst erachter. */
   function leesLesCel(v) {
     if (typeof v === "number") return v > 0 ? { nr: v.toFixed(2), disc: "" } : null;
     const m = LESCEL.exec(String(v === undefined ? "" : v));
     return m ? { nr: Number(m[1]) + "." + m[2].padEnd(2, "0"), disc: celTekst(m[3]) } : null;
   }
-  /** Maandag van ISO-week `wk` in `jaar`, als "JJJJ-MM-DD". */
   function maandagVan(jaar, wk) {
     const jan4 = new Date(Date.UTC(jaar, 0, 4));
     const d = new Date(jan4.getTime() + ((wk - 1) * 7 - ((jan4.getUTCDay() + 6) % 7)) * 864e5);
@@ -2106,22 +1847,14 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
 
   const MAX_DAGEN = 7, MAX_PROG = 60, MAX_FASE = 30, MAX_TEAM = 20, MAX_DISC = 40, MAX_DAGNAAM = 20;
   const NOG_EEN_NR = /\d{1,2}[.,]\d{2}/;
-  // Afkortingen in de planner die in het FTS-overzicht voluit staan.
   const AFKORTING = { klito: "klimtoren", toba: "touwbaan" };
   const woorden = (t) => celTekst(t).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().split(/[^a-z]+/).filter(Boolean).map((w) => AFKORTING[w] || w);
-  /** Zelfde discipline? Alle woorden van de een in de ander, of de ene tekst bevat de andere. */
   function isZelfdeDisc(a, b) {
     const wa = woorden(a), wb = woorden(b), ka = wa.join(""), kb = wb.join("");
     return wa.every((w) => wb.includes(w)) || wb.every((w) => wa.includes(w)) || ka.includes(kb) || kb.includes(ka);
   }
   const reeks = (van, tot) => "wk " + van + (tot > van ? "-" + tot : "");
 
-  /**
-   * Rooster uit de planner (één team) plus het FTS-overzicht. Elk blok aaneengesloten weken met hetzelfde programma wordt een meso;
-   * weken zonder les en zonder theorie vallen weg. Per week: `dagen` (lesnummer van de ochtend), `middag` (onderwerp theorie)
-   * en `datum` (maandag, als het planningsjaar bekend is). Oude versies van de app lezen alleen `dagen`.
-   * Wat opvalt staat in `plannerVerslag` (niet opsombaar, dus niet in het bestand).
-   */
   function plannerRooster(plannerSheets, overzicht, bronNaam, nu) {
     const s = plannerSheets.find(x => PLANNER_BLAD.test(String(x.naam)));
     if (!s) throw new ExcelFout("Tabblad 'Team detail' niet gevonden. Is dit de planner?");
@@ -2133,13 +1866,12 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     const alleDagRijen = [];
     for (let r = 1; r <= MAX_LABEL_RIJ; r++) if (DAGNAAM.test(A(r)) && /^ochtend/i.test(B(r))) alleDagRijen.push({ naam: A(r).slice(0, MAX_DAGNAAM), ochtend: r, middag: /^middag/i.test(B(r + 1)) ? r + 1 : 0 });
     if (!alleDagRijen.length) throw new ExcelFout("In 'Team detail' staan geen dagen met 'Ochtend'. Is dit de planner?");
-    const dagRijen = alleDagRijen.slice(0, MAX_DAGEN);   // een week heeft hooguit 7 dagen
+    const dagRijen = alleDagRijen.slice(0, MAX_DAGEN);
     const jaar = zoekJaar(plannerSheets), team = teamRij ? celTekst(s.cells["B" + teamRij]).slice(0, MAX_TEAM) : "";
     const verslag = { team, jaar, onbekend: [], zonderNaam: [], dubbel: [], zonderProgramma: [], leeg: [], anders: [], zonderNummer: [], meerLessen: [],
       datumAnders: [], dubbeleWeek: [], teVeelDagen: alleDagRijen.length > MAX_DAGEN };
     const plek = (wk, dag) => "wk " + wk + " " + dag;
 
-    // 1. kolommen (weken) lezen
     const weken = [], gezienWk = new Set();
     for (let c = EERSTE_WEEK_KOLOM; c < EERSTE_WEEK_KOLOM + MAX_WEEK_KOLOMMEN; c++) {
       const k = kolom(c), wk = Number(s.cells[k + weekRij]);
@@ -2153,7 +1885,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
         const v = s.cells[k + d.ochtend], cel = leesLesCel(v);
         if (!cel && !isLeeg(celTekst(v))) verslag.zonderNummer.push(plek(wk, d.naam) + ": '" + celTekst(v).slice(0, 30) + "'");
         if (!cel) return null;
-        // Twee lessen in één cel: alleen de eerste gaat mee, en dat wordt gemeld.
         if (NOG_EEN_NR.test(cel.disc)) { verslag.meerLessen.push(plek(wk, d.naam) + ": '" + celTekst(v).slice(0, 30) + "'"); return { nr: cel.nr, disc: "" }; }
         return { nr: cel.nr, disc: cel.disc.slice(0, MAX_DISC) };
       });
@@ -2162,7 +1893,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     }
     if (!weken.length) throw new ExcelFout("In 'Team detail' staan geen weeknummers.");
 
-    // 2. blokken met hetzelfde programma achter elkaar = één meso
     const blokken = [];
     for (const w of weken) {
       const laatste = blokken[blokken.length - 1];
@@ -2213,7 +1943,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     return rooster;
   }
 
-  /** Alleen de gekozen meso's, met alleen de lessen die daarin voorkomen. Wijzigt het rooster zelf niet. */
   function kies(rooster, keuze) {
     const mesos = rooster.mesos.filter((_, i) => keuze.includes(i));
     const nrs = new Set(); mesos.forEach(m => m.weken.forEach(w => w.dagen.forEach(n => n && nrs.add(n))));
@@ -2227,11 +1956,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
 })(typeof globalThis !== "undefined" ? globalThis : this);
 
 "use strict";
-/*
- * Bestanden maken (instructeurs): Excel-export (uitslagen) of FTS-rooster (.xlsx) versleutelen tot een .mpt-bestand
- * voor de groep. Overgenomen uit Beheer van de instructie-app: zelfde stappen, controles, teksten en bestandsnamen.
- * Alles gebeurt in de browser; er wordt niets verstuurd.
- */
 (function (root) {
   const { Basis, Kluis, Excel } = root;
   const { $, el, msg, busy } = Basis;
@@ -2241,8 +1965,8 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
   const CODE_PATROON = /^[A-Za-z0-9]{1,10}$/;
   const SOORT_ROOSTER = "rooster", SOORT_UITSLAGEN = "uitslagen";
 
-  let bron = null;   // { inhoud, soort } van het gekozen bestand, alleen in geheugen
-  let resetTeller = 0;   // telt elke reset: wat een lopend inlezen of versleutelen daarna oplevert, wordt weggegooid
+  let bron = null;
+  let resetTeller = 0;
 
   const gekozenMesos = () => [...document.querySelectorAll("#mPick input:checked")].map((i) => Number(i.value));
   const aantal = (n, een, meer) => n + " " + (n === 1 ? een : meer);
@@ -2253,7 +1977,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
   };
   const tekenKnop = () => { $("#btnVersleutel").disabled = !isKlaar(); };
 
-  /** Alles leeg: na versleutelen, bij vergrendelen en bij het verlaten van dit onderdeel. */
   function reset() {
     for (const id of ["#mPwA", "#mPwB", "#mGCode", "#mGNaam", "#exportIn"]) $(id).value = "";
     bron = null;
@@ -2264,7 +1987,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
   }
   const heeftInhoud = () => bron !== null || ["#mPwA", "#mPwB", "#mGCode", "#mGNaam"].some((id) => $(id).value !== "");
 
-  /** Wat er uit tabblad Techniek meegaat, en wat er (stil) zou wegvallen. Leeg als er geen tabblad Techniek is. */
   function techniekMelding(rooster) {
     const lijst = rooster.techniek || [], v = rooster.techniekVerslag || {};
     const zinnen = [];
@@ -2281,7 +2003,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     return zinnen.join(" ");
   }
 
-  /** Wat er in de planner opviel, één punt per regel. Het rooster wordt toch gemaakt; dit is om de Excel te verbeteren. */
   function plannerMelding(rooster) {
     const v = rooster.plannerVerslag, theorie = rooster.mesos.reduce((n, m) => n + m.weken.filter((w) => Array.isArray(w.middag)).length, 0);
     const weken = rooster.mesos.reduce((n, m) => n + m.weken.length, 0);
@@ -2306,7 +2027,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     return [kop, ...(punten.length ? ["Let op:", ...punten] : [])].join("\n");
   }
   const SOORT_KEUZE = "Kies het FTS-overzicht (.xlsx), de planner samen met het FTS-overzicht (twee .xlsx tegelijk), of het exportbestand (.json).";
-  /** Eén .xlsx (FTS-overzicht) of twee (planner + FTS-overzicht). */
   async function leesXlsx(bestanden) {
     if (bestanden.length > 2) throw new Excel.ExcelFout(SOORT_KEUZE);
     if (bestanden.some((f) => f.size > MAX_XLSX_BYTES)) throw new Excel.ExcelFout("Dit bestand is te groot.");
@@ -2323,7 +2043,7 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     const bestanden = [...$("#exportIn").files];
     const f = bestanden[0];
     if (!f) return;
-    bron = null; $("#mPick").textContent = ""; msg($("#msgVersleutel"), ""); tekenKnop();   // altijd eerst alles van het vorige bestand weg
+    bron = null; $("#mPick").textContent = ""; msg($("#msgVersleutel"), ""); tekenKnop();
     const teller = resetTeller;
     try {
       const xlsx = bestanden.filter((b) => /\.xlsx$/i.test(b.name));
@@ -2331,13 +2051,13 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
       if (xlsx.length) {
         msg($("#msgExport"), "Rooster inlezen…", "ok");
         const rooster = await leesXlsx(xlsx);
-        if (teller !== resetTeller) return;   // intussen vergrendeld of weggegaan
+        if (teller !== resetTeller) return;
         bron = { inhoud: rooster, soort: SOORT_ROOSTER };
         const isPlanner = Boolean(rooster.plannerVerslag);
         rooster.mesos.forEach((m, i) => {
           const n = m.weken.filter((w) => w.dagen.some(Boolean) || (Array.isArray(w.middag) && w.middag.some(Boolean))).length;
           const cb = el("input", { type: "checkbox", value: String(i) });
-          cb.checked = isPlanner;   // de planner is al het rooster van één team: alles mee, uitvinken mag
+          cb.checked = isPlanner;
           cb.addEventListener("change", tekenKnop);
           $("#mPick").append(el("label", null, cb, el("span", { text: m.naam }), el("small", { text: n ? n + " wk ingepland" : "leeg" })));
         });
@@ -2369,12 +2089,12 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     try {
       const code = $("#mGCode").value.trim().toUpperCase(), naam = $("#mGNaam").value.trim().slice(0, MAX_NAAM);
       const pw = $("#mPwA").value;
-      $("#mPwA").value = ""; $("#mPwB").value = "";            // meteen leeg: browser vraagt dan niet om het te bewaren
+      $("#mPwA").value = ""; $("#mPwB").value = "";
       const isRooster = bron.soort === SOORT_ROOSTER;
       const inhoud = isRooster ? Excel.kies(bron.inhoud, gekozenMesos()) : bron.inhoud;
       const teller = resetTeller;
       const w = await Kluis.versleutelBestand(inhoud, pw, bron.soort, code, naam);
-      if (teller !== resetTeller) return;   // vergrendeld tijdens versleutelen: geen bestand afgeven
+      if (teller !== resetTeller) return;
       const bestandsnaam = code + (isRooster ? "_Rooster_" : "_MPT_") + Basis.datumNu(new Date()) + ".mpt";
       const uitkomst = await Basis.geefBestand(bestandsnaam, JSON.stringify(w));
       reset();
@@ -2397,23 +2117,15 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
 })(globalThis);
 
 "use strict";
-/*
- * Uitslagen: MPT-uitslagen per persoon (AMF, FPM, kracht, loop, speedmars, eerdere tests).
- * Overgenomen uit de live apps "MPT Persoon" en "MPT Instructie" (daar regel voor regel gelijk).
- * De rekenregels volgen het Excel-blad; ze zijn bewust NIET herschreven, alleen ingepakt:
- * de oude app hield data/index/hist in losse variabelen, hier zitten ze in één weergave per bestand.
- */
 (function (root) {
   class UitslagFout extends Error {
     constructor() { super("Dit uitslagenbestand heeft een onbekende opbouw. Vraag een nieuw bestand."); this.name = "UitslagFout"; }
   }
-  /** Minimale controle vóór bewaren: een object met een lijst personen. De weergave vangt ontbrekende velden zelf op. */
   function controleer(data) {
     if (!data || typeof data !== "object" || !Array.isArray(data.personen)) throw new UitslagFout();
     return data;
   }
 
-  /* ---------- hulpjes (ongewijzigd uit de oude app) ---------- */
   const isNul = x => x === undefined || x === null || String(x).trim() === "" || /^[0.,\s]+$/.test(String(x).trim());
   function serieDatum(n) {
     const d = new Date(Date.UTC(1899, 11, 30) + Math.floor(n) * 86400000), pad = v => String(v).padStart(2, "0");
@@ -2436,15 +2148,11 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     return x.toLocaleString("nl-NL", { minimumFractionDigits: fixed ? dec : 0, maximumFractionDigits: dec });
   }
   const num = v => (typeof v === "number" && isFinite(v)) ? v : null;
-  // Basiscellen van de tabel Trainingsafstanden: B50 gemiddeld 1000m-eq, B72 5km-eq, B73/B74/B75 uit de 200/600/1000m.
   const BASISCELLEN = ["B50", "B72", "B73", "B74", "B75"];
-  // B73/B74/B75 = 1000m-eq uit de 200/600/1000m. C73/C74/C75 = de gelopen tijd zelf (exact); B is in de export afgekapt
-  // op 15 cijfers, waardoor een precieze halve seconde anders afrondt dan in de Excel. Daarom rekenen met C x factor, zoals de Excel.
   const KORT = { B73: ["C73", Math.pow(5, 1.06)], B74: ["C74", Math.pow(1000 / 600, 1.06)], B75: ["C75", 1] };
   const kortEq = (getN, cel) => { const [c, f] = KORT[cel]; const t = getN(c); return t !== null ? t * f : getN(cel); };
   const clean = s => String(s || "").replace(/:\s*$/, "").trim();
 
-  /** Index op V-nummer en de eerdere tests per V-nummer. */
   function bouwIndex(data) {
     const index = new Map((Array.isArray(data.personen) ? data.personen : []).filter(p => p && p.v != null).map(p => [String(p.v).trim(), p]));
     const hist = new Map();
@@ -2468,7 +2176,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     return { index, hist };
   }
 
-  /* ---------- historie: terugval en aanvullen (ongewijzigd) ---------- */
   const NIEUW_CELLEN = ["B8", "B9", "B10", "B11", "B13", "D8", "D9", "D10", "D11", "D16", "D17", "D18", "D19", "D20", "D21", "D22", "D23"];
   const heeftNieuw = p => NIEUW_CELLEN.some(a => !isNul(p.t && p.t[a]));
   const testDatum = row => row.t["testdatum amf"] || row.t["testdatum fpm"] || row.t["archief datum"] || "onbekende datum";
@@ -2523,7 +2230,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     if (["B8", "B9", "B10", "B11"].some(a => isNul(p.t[a]))) delete q.t.D12;
     return { q, namen };
   }
-  /** Wat er van één persoon getoond wordt: nieuwste test, aangevuld uit of teruggevallen op de historie. Zonder scherm, dus te testen. */
   function kiesWeergave(data, hist, p) {
     const rows = (hist && hist.get(String(p.v).trim())) || [];
     const terugval = !heeftNieuw(p) && rows.length > 0;
@@ -2533,7 +2239,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     return { toon, rows, terugval, namen: meng ? meng.namen : [] };
   }
 
-  /* ---------- weergave (ongewijzigd, met host als parameter) ---------- */
   const SCORE = [
     ["onvoldoende", "#FFCDD2", "#B71C1C"], ["niet getest", "#EEEEEE", "#616161"],
     ["uitstekend", "#1B5E20", "#FFFFFF"], ["goed", "#388E3C", "#FFFFFF"], ["voldoende", "#C8E6C9", "#1B5E20"],
@@ -2562,13 +2267,11 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     const O = a => (p.oud && p.oud[a]) ? "test " + p.oud[a] : "";
     host.textContent = "";
 
-    // Profiel
     const kv = el("div", { class: "kv" });
     [["A3", null, String(p.v)], ["D3", "E3"], ["F3", "G3"], ["A4", "B4"], ["D4", "E4"], ["F4", "G4"]].forEach(([l, a, fixed]) =>
       kv.append(el("div", a && O(a) ? { class: "oudkv" } : null, el("span", { text: clean(L(l)) + (a && O(a) ? " · " + O(a) : "") }), el("b", { text: fixed || V(a) }))));
     host.append(card("Profiel", kv));
 
-    // AMF
     const amf = el("ul", { class: "rows" });
     [8, 9, 10, 11].forEach(r => {
       const rel = T("C" + r) || L("C" + r);
@@ -2579,7 +2282,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     amf.append(el("li", O("B13") ? { class: "oudrij" } : null, el("div", { class: "name" }, el("b", { text: L("A13") }), el("small", { text: [V("B13"), O("B13")].filter(Boolean).join(" · ") })), badge(T("D13"))));
     host.append(card(L("A6") || "AMF resultaten", amf));
 
-    // FPM
     const fpm = el("ul", { class: "rows" });
     let anyF = false;
     for (let r = 16; r <= 22; r++) {
@@ -2590,7 +2292,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     fpm.append(el("li", { class: "total" + (O("D23") ? " oudrij" : "") }, el("div", { class: "name" }, el("b", { text: L("A23") }), O("D23") ? el("small", { text: O("D23") }) : null), badge(T("D23"), true)));
     host.append(card(L("A14") || "FPM resultaten", anyF ? fpm : el("p", { class: "empty", text: "Geen FPM-gegevens voor deze persoon." })));
 
-    // Kracht
     const krRows = [];
     for (let r = 27; r <= 33; r++) krRows.push({ r, naam: L("A" + r), basis: L("B" + r), ratio: L("C" + r), rm: N("D" + r), txt: T("D" + r) });
     const kr = el("ul", { class: "rows" });
@@ -2611,10 +2312,8 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     sel.addEventListener("change", drawRm); drawRm();
     host.append(card(L("A25") || "Kracht", kr, el("h3", { text: "% van 1RM" }), sel, rmOut));
 
-    // Loop
     const b50 = N("B50"), b72 = N("B72");
     const kort = { b50, b200: kortEq(N, "B73"), b600: kortEq(N, "B74"), b1000: kortEq(N, "B75") };
-    // Rekenmachine (B52): t/m 3000 m de dichtstbijzijnde testafstand, daarboven het gemiddelde 1000m-eq (zoals de Excel).
     const basisRi = d => (d <= 3000 && root.Les ? root.Les.kortBasis(kort, d) : b50);
     const inD = el("input", { type: "number", inputmode: "decimal", class: "fill", value: String((data.invoer || {}).B51 ?? 400) });
     const inP = el("input", { type: "number", inputmode: "decimal", class: "fill", value: String((data.invoer || {}).E51 ?? 80) });
@@ -2650,7 +2349,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
       riOut,
       el("h3", { text: clean(L("A58")) || "Trainingsafstanden" }), el("div", { class: "tablewrap" }, tb)));
 
-    // Speedmars
     const inKg = el("input", { type: "number", inputmode: "decimal", class: "fill", value: String((data.invoer || {}).B78 ?? 15) });
     const inMin = el("input", { type: "number", inputmode: "decimal", class: "fill", value: String((data.invoer || {}).B81 ?? 60) });
     const inKm = el("input", { type: "number", inputmode: "decimal", class: "fill", value: String((data.invoer || {}).B86 ?? 9) });
@@ -2723,14 +2421,12 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     }
   }
 
-  /** De krachtoefeningen (blad MPT_PERSOON regels 27-33) met een naam. */
   function krachtNamen(data) {
     const uit = [];
     for (let r = 27; r <= 33; r++) { const naam = String((data.labels && data.labels["A" + r]) || "").trim(); if (naam) uit.push({ r, naam }); }
     return uit;
   }
 
-  /** Eén geopend uitslagenbestand. `zoek` geeft de persoon of null; `toon` tekent hem in `host`. */
   function maak(data) {
     controleer(data);
     const { index, hist } = bouwIndex(data);
@@ -2738,25 +2434,19 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
       gemaakt: String(data.gemaakt || ""),
       aantal: index.size,
       zoek: (vnr) => { const key = String(vnr == null ? "" : vnr).trim(); return (key && index.get(key)) || null; },
-      // Voor de les (tablet): de krachtoefeningen uit het blad, de pace-factoren en standaardwaarden.
       oefeningen: () => krachtNamen(data),
-      // V-nummers van de groep (alleen wie in het groepsbestand staat, niet wie alleen in de historie voorkomt), gesorteerd.
       leden: () => [...new Set((Array.isArray(data.personen) ? data.personen : []).filter((p) => p && p.v != null && String(p.v).trim()).map((p) => String(p.v).trim()))]
         .sort((a, b) => a.localeCompare(b, "nl", { numeric: true })),
       bepakking: Array.isArray(data.bepakking) ? data.bepakking : [],
       invoer: data.invoer && typeof data.invoer === "object" ? data.invoer : {},
-      // 1000m-tijd en 1RM per oefening zoals de volledige weergave ze gebruikt (met terugval op de historie).
       lesWaarden: (p) => {
         const n = (kiesWeergave(data, hist, p).toon || {}).n || {};
-        // afstanden: welke afstand in de tabel Trainingsafstanden met het 5 km-equivalent (B72) rekent.
         const afstanden = (Array.isArray(data.afstanden) ? data.afstanden : []).filter((x) => x && typeof x.m === "number").map((x) => ({ m: x.m, basis: BASISCELLEN.includes(x.basis) ? x.basis : "B50" }));
-        // b200/b600/b1000: 1000m-eq uit elke testafstand (MPT_PERSOON B73-B75, nieuwere exports); leeg = niet in het bestand.
         const nn = (k) => num(n[k]);
         return { b50: num(n.B50), b72: num(n.B72), b200: kortEq(nn, "B73"), b600: kortEq(nn, "B74"), b1000: kortEq(nn, "B75"), afstanden, kracht: krachtNamen(data).map((k) => ({ naam: k.naam, rm: num(n["D" + k.r]) })) };
       },
       weergave: (p) => kiesWeergave(data, hist, p),
       toon: (host, p) => toonPersoon(data, hist, host, p),
-      // Kort: AMF-totaal en FPM-eindresultaat zoals de volledige weergave ze toont (met terugval op de historie).
       samenvatting: (p) => {
         const w = kiesWeergave(data, hist, p), t = (w.toon && w.toon.t) || {};
         return { amf: String(t.D12 || ""), fpm: String(t.D23 || ""), terugval: w.terugval,
@@ -2771,19 +2461,12 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
 })(typeof globalThis !== "undefined" ? globalThis : this);
 
 "use strict";
-/*
- * Les: aanwezigheid bij een les, door de instructeur op de tablet bijgehouden.
- * Rekent per V-nummer de doelen uit (looptijd, kg) met dezelfde regels als Uitslagen, en maakt de inhoud
- * die naar de brievenbus gaat. In dat bestand staan alleen de les, de onderdelen (bijv. 400 m op 90%) en
- * de V-nummers van wie er was; de doelen (afgeleid van testuitslagen) gaan niet mee.
- * Functies wijzigen hun invoer niet.
- */
 (function (root) {
   const FORMAAT_INHOUD = "mpt-les-inhoud";
-  const FORMAAT_UIT = "mpt-lessen-uit";        // bestand dat de tablet inlevert: lijst van lessen, elk versleuteld voor de brievenbus
-  const MAX_REGELS = 10;                       // per onderdeel
+  const FORMAAT_UIT = "mpt-lessen-uit";
+  const MAX_REGELS = 10;
   const MAX_AANWEZIG = 200;
-  const MAX_LESSEN = 300;                      // per inleverbestand
+  const MAX_LESSEN = 300;
   const MAX_VOORUIT_MS = 24 * 60 * 60 * 1000;
   const VNR_PATROON = /^\d{3,10}$/;
   const ID_PATROON = /^[0-9a-f]{16}$/;
@@ -2793,14 +2476,7 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     speedmars: { kg: [0, 60], km: [0.5, 60] }
   });
   const ONDERDELEN = Object.freeze(["loop", "kracht", "speedmars"]);
-  // Vanaf deze afstand rekent de looptijd met de 5 km-tijd (B72), daaronder (intervallen, t/m 3000 m) met de 1000m-tijd (B50).
-  // Zoals de tabel Trainingsafstanden in de Excel (3000 m op 1000m, 5/8/10/12 km op 5 km); besloten 17-11-2026.
-  const VANAF_5KM_M = 3001;   // t/m 3 km uit de 1000m-tijd, vanaf 4 km (alles boven 3 km) uit de 5 km-tijd (besloten 20-11-2026)
-  // Basis van het percentage bij hardlopen: OP = optimale prestatie op die afstand (zoals de Excel), AD = anaerobe drempel.
-  // AD-tempo (100%) = het tempo dat de marinier volgens zijn 5 km-tijd 60 minuten voluit zou lopen (Riegel, zelfde exponent).
-  // Bron: drempeltempo = tempo dat je 50-60 minuten volhoudt (RunnersConnect); besloten 20-11-2026.
-  // Korte afstanden (t/m 3 km) rekenen vanaf de dichtstbijzijnde testafstand (zoals de Excel, MPT_PERSOON B73-B75):
-  // t/m 350 m uit de 200m, t/m 750 m uit de 600m, daarboven uit de 1000m. Ontbreekt die, dan het gemiddelde 1000m-eq (B50).
+  const VANAF_5KM_M = 3001;
   const TOT_200_M = 350;
   const TOT_600_M = 750;
   const BASISSEN = Object.freeze(["OP", "AD"]);
@@ -2814,15 +2490,13 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
   const natuurlijk = (a, b) => a.localeCompare(b, "nl", { numeric: true });
   const geldigVnr = (v) => { const s = tekst(v, 20).trim(); return VNR_PATROON.test(s) ? s : null; };
 
-  /** Getal uit invoer ("400", "92,5", "80%"); null als het geen gewoon getal is ("1.000", "400m", "4e2" worden geweigerd). */
   function leesGetal(v) {
     const t = String(v === undefined || v === null ? "" : v).trim().replace(/\s*%$/, "");
-    if (!/^\d+(?:[.,]\d{1,2})?$/.test(t)) return null;   // hooguit 2 decimalen: "1.000" (duizend) is dan geen 1
+    if (!/^\d+(?:[.,]\d{1,2})?$/.test(t)) return null;
     const n = Number(t.replace(",", "."));
     return isFinite(n) ? n : null;
   }
 
-  /** Controleert de onderdelen van een les. Geeft een schone kopie of gooit LesFout met een melding voor de instructeur. */
   function controleerOnderdelen(o) {
     const x = o && typeof o === "object" ? o : {};
     const lijst = (naam) => (Array.isArray(x[naam]) ? x[naam] : []);
@@ -2843,7 +2517,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     return { loop, kracht, speedmars };
   }
 
-  /** Aanwezigen: geldige V-nummers, elk één keer, gesorteerd. */
   function controleerAanwezig(lijst) {
     if (!Array.isArray(lijst) || lijst.length > MAX_AANWEZIG) throw new LesFout("Maximaal " + MAX_AANWEZIG + " aanwezigen.");
     const schoon = lijst.map(geldigVnr);
@@ -2856,7 +2529,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     return [...crypto.getRandomValues(new Uint8Array(8))].map((b) => b.toString(16).padStart(2, "0")).join("");
   }
 
-  /** De inhoud van één gegeven les, zoals hij naar de brievenbus gaat. */
   function maakInhoud({ code, les, onderdelen, aanwezig, nu }) {
     const naam = tekst(les && les.naam, 120).trim();
     if (!naam) throw new LesFout("Kies een les of typ een naam.");
@@ -2866,10 +2538,7 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
       les: { nr: tekst(les.nr, 10), d: tekst(les.d, 60), naam }, onderdelen: controleerOnderdelen(onderdelen), aanwezig: lijst };
   }
 
-  // Testuitslagen bij een testles (1.00, 1.00b, 5.00) gaan in een eigen veld `testen`; een oudere versie van het dashboard
-  // kent het veld niet en neemt de les gewoon aan (alleen de aanwezigheid).
   const testModule = () => root.Testuitslag || (typeof require === "function" ? require("./testuitslag.js") : null);
-  /** Inhoud met testuitslagen { vnr: waarden } erbij; leeg = zonder veld. Gooit LesFout als er iets niet klopt. */
   function metTesten(inhoud, testen) {
     const T = testModule();
     if (!testen || !Object.keys(testen).length) { const { testen: _weg, ...zonder } = inhoud; return zonder; }
@@ -2877,7 +2546,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     catch (e) { throw new LesFout(e.message); }
   }
 
-  /** Beheer/dashboard: controleert een ontsleutelde les. Vreemde invoer wordt geweigerd, niet gerepareerd. */
   function controleerInhoud(x, verwachteCode, nuMs) {
     const isGoed = x && typeof x === "object" && x.formaat === FORMAAT_INHOUD && x.versie === 1 && typeof x.id === "string" && ID_PATROON.test(x.id)
       && typeof x.gemaakt === "string" && !Number.isNaN(Date.parse(x.gemaakt)) && x.les && typeof x.les === "object" && typeof x.les.naam === "string" && x.les.naam.trim();
@@ -2894,7 +2562,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     return { code: String(x.code || ""), id: x.id, gemaakt: x.gemaakt, les, onderdelen: controleerOnderdelen(x.onderdelen), aanwezig, ...(testen ? { testen } : {}) };
   }
 
-  /** Controleert het omhulsel van een inleverbestand (de lessen zelf zijn elk apart versleuteld). */
   function controleerUit(w, controleerLog) {
     const isGoed = Boolean(w) && typeof w === "object" && w.formaat === FORMAAT_UIT && w.versie === 1 && typeof w.code === "string"
       && Array.isArray(w.lessen) && w.lessen.length > 0 && w.lessen.length <= MAX_LESSEN;
@@ -2908,14 +2575,12 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     return { formaat: FORMAAT_UIT, versie: 1, code: String(code || ""), gemaakt: (nu || new Date()).toISOString(), lessen: bestanden };
   }
 
-  /** Per les één keer (zelfde id), nieuwste eerst. */
   function uniek(lessen) {
     const perId = new Map();
     for (const l of lessen) if (!perId.has(l.id)) perId.set(l.id, l);
     return [...perId.values()].sort((a, b) => Date.parse(b.gemaakt) - Date.parse(a.gemaakt));
   }
 
-  /* ---------- doelen per V-nummer (zelfde rekenregels als Uitslagen) ---------- */
   function xround(x, d) {
     if (typeof x !== "number" || !isFinite(x)) return x;
     const m = Math.pow(10, d), v = Number((Math.abs(x) * m).toPrecision(15));
@@ -2923,15 +2588,10 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
   }
   const xmod = (a, b) => a - b * Math.floor(a / b);
   const mmss = (s) => Math.floor(s / 60) + ":" + String(xround(xmod(s, 60), 0)).padStart(2, "0");
-  /** Tijd als m:ss, vanaf een uur als u:mm:ss. */
   const tijdTekst = (s) => (s < 3600 ? mmss(s) : Math.floor(s / 3600) + ":" + mmss(xmod(s, 3600)).padStart(5, "0"));
   const kgTekst = (x) => x.toLocaleString("nl-NL", { maximumFractionDigits: 1 });
 
   const getalOfNull = (x) => (typeof x === "number" && isFinite(x) ? x : null);
-  /**
-   * 1000m-equivalent voor een korte afstand (t/m 3 km): uit de dichtstbijzijnde testafstand (b200, b600, b1000),
-   * anders het gemiddelde (b50). Oude groepsbestanden hebben alleen b50.
-   */
   function kortBasis(waarden, m) {
     if (!waarden) return null;
     const eigen = m <= TOT_200_M ? waarden.b200 : m <= TOT_600_M ? waarden.b600 : waarden.b1000;
@@ -2939,24 +2599,14 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     return b !== null ? b : getalOfNull(waarden.b50);
   }
 
-  /** Looptijd in seconden voor afstand m op pct% van de 1000m-tijd b50 (zoals de tabel Trainingsafstanden). */
   const looptijd = (b50, m, pct) => xround(b50 * Math.pow(m / 1000, 1.06) * (100 / xround(pct, 6)), 0);
-  /** AD-tempo in seconden per km uit de 5 km-tijd (seconden): het tempo voor 60 minuten voluit. */
   function adTempo(k5) {
     const km = 5 * Math.pow(AD_SECONDEN / k5, 1 / 1.06);
     return AD_SECONDEN / km;
   }
-  /** Looptijd in seconden voor m meter op pct% van het AD-tempo. b72 = 5 km-equivalent per 1000 m (uit het groepsbestand). */
   const adLooptijd = (b72, m, pct) => xround((m / 1000) * adTempo(b72 * Math.pow(5, 1.06)) * (100 / xround(pct, 6)), 0);
-  /** Gewicht bij pct% van 1RM, op 0,1 kg (zoals de tabel % van 1RM). */
   const krachtKg = (rm, pct) => xround(rm * (pct / 100), 1);
 
-  /**
-   * Doelen van één persoon. `waarden` komt uit Uitslagen (lesWaarden): { b50, b72, afstanden, kracht: [{ naam, rm }] }, of null als het
-   * V-nummer niet in het groepsbestand staat. Geeft per regel de tekst ("1:23", "85 kg") of "–".
-   * Basis van de looptijd: t/m 3 km de 1000m-tijd, daarboven de 5 km-tijd. Geen 5 km-tijd bekend: "–"
-   * (zoals de Excel: geen 5 km, dan blijven de lange afstanden leeg).
-   */
   function doelen(waarden, onderdelen) {
     const o = controleerOnderdelen(onderdelen);
     const getal = (x) => (typeof x === "number" && isFinite(x) ? x : null);
@@ -2964,7 +2614,7 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     const rmVan = (naam) => { const k = waarden && (waarden.kracht || []).find((x) => x.naam === naam); return k && typeof k.rm === "number" ? k.rm : null; };
     return {
       loop: o.loop.map((r) => {
-        if (r.basis === "AD") {   // AD: altijd uit de 5 km-tijd; met tempo per km erbij
+        if (r.basis === "AD") {
           const b72 = getal(waarden && waarden.b72);
           if (b72 === null) return "–";
           const t = adLooptijd(b72, r.m, r.pct);
@@ -2976,7 +2626,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     };
   }
 
-  /** Waarom er bij deze persoon een "–" staat: welke waarden ontbreken in het groepsbestand (lege lijst = niets). */
   function ontbreekt(waarden, onderdelen) {
     const o = controleerOnderdelen(onderdelen);
     if (!waarden) return ["niet in het groepsbestand"];
@@ -2988,7 +2637,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     return [...new Set(uit)];
   }
 
-  /** Speedmars is voor iedereen gelijk (hangt alleen af van bepakking en afstand): realistische tijd en pace. */
   function speedmarsDoel(bepakking, r) {
     let f = 1, cat = "";
     for (const b of Array.isArray(bepakking) ? bepakking : []) if (b && r.kg >= b.kg) { f = b.factor; cat = b.cat; }
@@ -2996,7 +2644,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     return { tijd: kgTekst(tijd) + " min", pace: mmss(xround(tijd * 60 / r.km, 0)) + " min/km", cat: String(cat || "") };
   }
 
-  /** Korte omschrijving van de onderdelen, bijv. "400 m 90% · Bench 80% · Speedmars 15 kg 9 km". */
   function omschrijving(onderdelen) {
     const o = controleerOnderdelen(onderdelen);
     const getal = (x) => String(x).replace(".", ",");
@@ -3004,11 +2651,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
       ...o.speedmars.map((r) => "Speedmars " + getal(r.kg) + " kg " + getal(r.km) + " km")].join(" · ");
   }
 
-  /*
-   * Voorstel uit de les in het rooster (FTS-overzicht, tabblad Lessen): D Zone ("80% OP", "DL3 · 90–95% AD"), E Km ("8 km"),
-   * F Opdracht ("8–10×400 m", "duurloop"), met de lesnaam als reserve. Alleen een voorstel: de instructeur past het aan.
-   * Percentage: een bereik geeft het midden (90–95 -> 92,5); "% HfMax" (hartslag) wordt niet overgenomen.
-   */
   const getalVan = (t) => Number(String(t).replace(",", "."));
   function percentageUit(tekst) {
     const t = String(tekst || "");
@@ -3017,29 +2659,26 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     const pct = m[2] ? (getalVan(m[1]) + getalVan(m[2])) / 2 : getalVan(m[1]);
     return isGetal(pct, GRENZEN.loop.pct) ? Math.round(pct * 2) / 2 : null;
   }
-  /** "AD" als het percentage van de anaerobe drempel is ("90–95% AD"), anders "OP". */
   const basisUit = (tekst) => (/%\s*AD\b/i.test(String(tekst || "")) ? "AD" : "OP");
-  function herhaalAfstandUit(tekst) {   // "8–10×400 m", "7-8 x 600m" -> 400 / 600
+  function herhaalAfstandUit(tekst) {
     const m = /[×x]\s*(\d+(?:[.,]\d+)?)\s*(km|m)\b/i.exec(String(tekst || ""));
     if (!m) return null;
     const meters = getalVan(m[1]) * (m[2].toLowerCase() === "km" ? 1000 : 1);
     return isGetal(meters, GRENZEN.loop.m) ? meters : null;
   }
-  function kmUit(tekst) {   // "8 km", "9,5 km"; een bereik ("3,2–4 km") telt niet
+  function kmUit(tekst) {
     const m = /(^|[^\d.,–-])(\d+(?:[.,]\d+)?)\s*km\b/i.exec(String(tekst || ""));
     if (!m || /[–-]\s*$/.test(String(tekst).slice(0, m.index + m[1].length))) return null;
     const km = getalVan(m[2]);
     return km > 0 && km <= 60 ? km : null;
   }
-  /** Geeft { aan, loop: { m, pct } | null, speedmarsKm } met wat er uit de les te halen is (null = niet gevonden). */
-  const kort = (v) => String(v === undefined || v === null ? "" : v).slice(0, 200);   // lange tekst niet door de zoekregels halen
+  const kort = (v) => String(v === undefined || v === null ? "" : v).slice(0, 200);
   function voorstel(L) {
     const r = L && typeof L === "object" ? L : {};
     const x = { d: kort(r.d), les: kort(r.les), zone: kort(r.zone), km: kort(r.km), opdr: kort(r.opdr) };
     const aan = standaardOnderdelen(x.d);
     const naam = String(x.les || "");
     const herhaal = herhaalAfstandUit(x.opdr) ?? herhaalAfstandUit(naam);
-    // Duurloop met een deel op tempo ("Duurloop 11 km (7 km DL3)"): de zone geldt voor het deel tussen haakjes.
     const deel = /\((\d+(?:[.,]\d+)?)\s*km\b/i.exec(naam);
     const deelKm = deel ? getalVan(deel[1]) : null;
     const km = (deelKm > 0 && deelKm <= 60 ? deelKm : null) ?? kmUit(x.km) ?? kmUit(naam);
@@ -3049,35 +2688,25 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     return { aan, loop: m !== null || pct !== null ? { m, pct, basis } : null, speedmarsKm: kmUit(x.km) ?? kmUit(naam) };
   }
 
-  /**
-   * Hoe de invoerstap eruitziet bij deze les: "vast" (één onderdeel, geen keuze: hardlopen/kracht/speedmars),
-   * "kies" (COMBI of een zelf getypte les: instructeur kiest de onderdelen) of "geen" (zwemmen, MMA, marsen …: geen doelen,
-   * meteen naar de aanwezigen).
-   */
   function invoerSoort(discipline, isEigen) {
     const a = standaardOnderdelen(discipline);
     if (isEigen || /combi/i.test(String(discipline || ""))) return "kies";
     return a.loop || a.kracht || a.speedmars ? "vast" : "geen";
   }
 
-  /**
-   * Krachtoefeningen uit het groepsbestand die in de lesnaam staan, in de volgorde van de naam.
-   * Andere namen voor dezelfde oefening: military press = overhead press (besloten 20-11-2026).
-   */
   const ANDERE_NAMEN = Object.freeze({ "overhead press": ["military press", "ohp", "shoulder press"] });
   function oefeningenUit(lesnaam, oefeningen) {
     const naam = String(lesnaam || "").toLowerCase().slice(0, 200);
     const gevonden = [];
     for (const o of Array.isArray(oefeningen) ? oefeningen : []) {
       const n = String(o.naam || "").toLowerCase();
-      const namen = [n, ...(Object.hasOwn(ANDERE_NAMEN, n) ? ANDERE_NAMEN[n] : [])].filter(Boolean);   // alleen eigen namen: "constructor" e.d. uit een bestand mag niets doen
+      const namen = [n, ...(Object.hasOwn(ANDERE_NAMEN, n) ? ANDERE_NAMEN[n] : [])].filter(Boolean);
       const plek = Math.min(...namen.map((x) => { const i = naam.indexOf(x); return i < 0 ? Infinity : i; }));
       if (plek < Infinity) gevonden.push({ naam: o.naam, plek });
     }
     return gevonden.sort((a, b) => a.plek - b.plek).map((x) => x.naam);
   }
 
-  /** Welke onderdelen standaard aan staan bij een discipline uit het rooster. */
   function standaardOnderdelen(discipline) {
     const d = String(discipline || "").toLowerCase();
     return { loop: /hardlo|loop|interval/.test(d), kracht: /kracht/.test(d), speedmars: /speedmars/.test(d) };
@@ -3091,14 +2720,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
 })(typeof globalThis !== "undefined" ? globalThis : this);
 
 "use strict";
-/*
- * Groepen (instructeurs): groepsbestanden (uitslagen en rooster) importeren, met het groepswachtwoord openen,
- * uitslagen per persoon en het rooster bekijken, en zoeken over alle geopende groepen.
- * Overgenomen uit de instructie-app: zelfde stappen, teksten en regels. Eigen opslag ("mpt-groepen"), alleen
- * versleutelde bestanden; ontsleuteld alleen in geheugen.
- * Een groep kan ook het brievenbus-bestand voor de mariniers hebben (zelfde groepswachtwoord): dan kan de instructeur
- * op het tabblad Les (bron/lesscherm.js) een les bewaren en de aanwezigheid inleveren.
- */
 (function (root) {
   const { Basis, Kluis, Uitslagen } = root;
   const { $, el, msg, busy } = Basis;
@@ -3112,13 +2733,13 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     ["zwemmen", "#6FB3BA"], ["oriëntatie", "#C9A96A"], ["orientatie", "#C9A96A"], ["combi", "#A99A80"], ["hiba", "#A99A80"],
     ["klito", "#7EA6B3"], ["toba", "#7EA6B3"], ["touwbaan", "#7EA6B3"], ["ski", "#8E9BA8"]];
 
-  let groepen = [];      // [{ code, mpt, rooster, bus }] versleuteld (mag bewaard worden); mpt = uitslagenbestand, bus = brievenbus-bestand
-  let open = new Map();  // code -> { naam, naamMpt, naamRooster, naamConflict, uitslagen, rooster, bus, half } alleen in geheugen
-  let huidig = null;     // code van de groep die bekeken wordt
+  let groepen = [];
+  let open = new Map();
+  let huidig = null;
   let tab = "persoon";
-  let rState = { meso: 0, wk: 0, les: null };   // les: { nr, dag } als één les open staat
+  let rState = { meso: 0, wk: 0, les: null };
   let zoekBezig = false;
-  let slotTeller = 0;    // telt elke vergrendeling: wat daarna nog binnenkomt van een open-poging, wordt weggegooid
+  let slotTeller = 0;
   let opslagFout = false;
   let hooks = { show: () => {}, arm: () => {}, titel: () => {} };
 
@@ -3132,7 +2753,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
   const ONLEESBARE_UITSLAG = "De uitslag van deze persoon kan niet getoond worden: het uitslagenbestand heeft een onbekende opbouw. Vraag een nieuw bestand.";
   const OPSLAG_KAPOT = "Deze browser kan niets bewaren (privémodus?). Groepen importeren lukt hier niet.";
 
-  /* ---------- importeren ---------- */
   class ImportFout extends Error {}
   async function importeerEen(f, lijst) {
     if (/\.xlsx$/i.test(f.name)) throw new ImportFout("Dit is het Excel-rooster zelf. Versleutel het eerst via Bestanden maken en importeer dan het .mpt-bestand.");
@@ -3152,7 +2772,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     const vervangen = Boolean(bestaand[soort]);
     return { uitkomst: (vervangen ? "vervangen:" : "toegevoegd:") + codeLabel(code), lijst: lijst.map((g) => (g.code === code ? { ...g, [soort]: obj } : g)), code };
   }
-  // Altijd uitgaan van wat er op het toestel staat: in een ander venster kan intussen iets zijn bijgekomen of verwijderd.
   const bewaardeGroepen = async () => (await opslag.get(KV_GROEPEN)) || [];
   async function opBestanden() {
     const files = [...$("#gIn").files];
@@ -3174,7 +2793,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     }
     lijstScherm();
     const pak = (pre) => ok.filter((x) => x.startsWith(pre)).map((x) => x.slice(pre.length));
-    // Meer bestanden van één nieuwe groep: alleen "nieuwe groep" noemen, niet ook "toegevoegd".
     const nieuwe = [...new Set(pak("nieuw:"))], vervangen = [...new Set(pak("vervangen:"))], toegevoegd = [...new Set(pak("toegevoegd:"))].filter((c) => !nieuwe.includes(c)), dubbel = ok.filter((x) => x === "dubbel").length;
     const kort = (l) => (l.length > 6 ? l.slice(0, 6).join(", ") + " en " + (l.length - 6) + " meer" : l.join(", "));
     const delen = [];
@@ -3187,10 +2805,8 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     msg($("#msgGroepen"), delen.join(" "), fout.length ? "err" : "ok");
   }
 
-  /* ---------- openen ---------- */
   const VELD = { mpt: "uitslagen", rooster: "rooster", bus: "bus" };
   const SOORTNAAM = { mpt: "uitslagenbestand", rooster: "rooster", bus: "brievenbus-bestand" };
-  // Probeert pw op wat van deze groep nog dicht is (uitslagen, rooster, brievenbus). Geeft true als er iets met dit wachtwoord openging.
   async function probeerGroep(g, pw, meld) {
     const teller = slotTeller;
     const oud = open.get(g.code);
@@ -3202,8 +2818,7 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
       try {
         if (soort === "mpt") {
           const r = await Kluis.openUitslagen(w, pw); e = { ...e, uitslagen: Uitslagen.maak(r.data), naamMpt: r.naam };
-          // Sleutel voor een lopende les (tabblad Les); mislukt dat, dan werkt de les zonder tussentijds bewaren.
-          try { await root.LesScherm.sleutel(g.code, pw); } catch (_) { /* zie LesScherm.heeftInvoer: dan wel bevestiging bij weggaan */ }
+          try { await root.LesScherm.sleutel(g.code, pw); } catch (_) {   }
         }
         else if (soort === "rooster") { const r = await Kluis.openRooster(w, pw); e = { ...e, rooster: r.rooster, naamRooster: r.naam }; }
         else { const r = await Kluis.openBrievenbusBestand(w, pw); e = { ...e, bus: { publiek: r.publiek, gemaakt: r.gemaakt } }; }
@@ -3216,7 +2831,7 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
           : codeLabel(g.code) + ": het " + SOORTNAAM[soort] + " is onbruikbaar. Vraag een nieuw bestand.");
       }
     }
-    if (teller !== slotTeller) return false;   // intussen vergrendeld: niets openzetten
+    if (teller !== slotTeller) return false;
     if (!e.uitslagen && !e.rooster) {
       if (e.bus) meld.push(codeLabel(g.code) + ": alleen het brievenbus-bestand staat op dit toestel. Importeer ook het groepsbestand (…_MPT_….mpt) om de groep te openen.");
       open.delete(g.code); return iets;
@@ -3230,10 +2845,10 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     const veld = $("#gPw"), pw = veld.value;
     if (!pw || zoekBezig) return;
     zoekBezig = true;
-    veld.value = ""; veld.blur();             // meteen leeg: de browser vraagt dan niet om het te bewaren
+    veld.value = ""; veld.blur();
     const knop = $("#btnGOpen");
     veld.disabled = true; busy(knop, true, ""); msg($("#msgGroepen"), "");
-    const kandidaten = groepen.filter((g) => !open.has(g.code) || open.get(g.code).half);   // eerst wat nog (deels) dicht is
+    const kandidaten = groepen.filter((g) => !open.has(g.code) || open.get(g.code).half);
     const meld = [], teller = slotTeller;
     let gevonden = null, n = 0;
     try {
@@ -3242,7 +2857,7 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
         if (await probeerGroep(g, pw, meld)) { gevonden = g.code; break; }
         if (teller !== slotTeller) break;
       }
-      if (teller !== slotTeller) return msg($("#msgGroepen"), "");   // vergrendeld tijdens het zoeken
+      if (teller !== slotTeller) return msg($("#msgGroepen"), "");
       lijstScherm();
       msg($("#msgGroepen"), "");
       if (gevonden !== null && open.has(gevonden)) { naarGroep(gevonden); if (meld.length) msg($("#msgGInfo"), meld.join(" "), "err"); }
@@ -3254,7 +2869,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
 
   const nogDicht = (g, e) => ["mpt", "rooster", "bus"].filter((s) => g[s] && !e[VELD[s]]).map((s) => ({ mpt: "MPT", rooster: "rooster", bus: "brievenbus" })[s]).join(", ");
 
-  /* ---------- lijst van groepen ---------- */
   function lijstScherm() {
     huidig = null; sluitGroepWeergave();
     hooks.titel();
@@ -3285,7 +2899,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
       ul.append(li);
     }
   }
-  // Open groep: bekijken. Dichte (of half open) groep: wachtwoord voor alleen deze groep, en verwijderen.
   function opGroepKlik(g, li) {
     if (open.has(g.code) && !open.get(g.code).half) return naarGroep(g.code);
     if (li.querySelector(".gpw")) return;
@@ -3338,7 +2951,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     lijstScherm();
   }
 
-  /* ---------- zoeken over alle geopende groepen ---------- */
   function zoekAlle(v) {
     const key = String(v).trim(), ul = $("#gHits"); ul.textContent = ""; msg($("#msgGAll"), "");
     if (!key) return;
@@ -3351,7 +2963,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     if (!hits.length && key.length >= MIN_ZOEK) msg($("#msgGAll"), "Niet gevonden in " + aantal(open.size, "geopende groep", "geopende groepen") + ". Vergrendelde groepen worden niet doorzocht.");
   }
 
-  /* ---------- één groep ---------- */
   function naarGroep(code, vnr) {
     const e = open.get(code); if (!e) return;
     huidig = code; rState = startWeek(e.rooster);
@@ -3370,16 +2981,15 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     msg($("#msgGInfo"), e.naamConflict ? "Let op: het MPT-bestand en het rooster van " + codeLabel(code) + " hebben een verschillende groepsnaam (" + e.naamMpt + " / " + e.naamRooster + "). Controleer in Bestanden maken." : "", "err");
     $("#gQ").value = vnr || "";
     if (root.LesScherm) root.LesScherm.sluit();
-    $("#gViewLes").hidden = true;   // zetTab start Les dan opnieuw voor deze groep
+    $("#gViewLes").hidden = true;
     hooks.titel(codeLabel(code) + (e.naam ? " · " + e.naam : ""));
     zetTab(tab);
     hooks.show("scrGroep");
     if (vnr) zoekInGroep(vnr);
   }
-  // Een les die nog niet met Einde is afgesloten, gaat niet stil verloren.
   const magWeg = () => !root.LesScherm || !root.LesScherm.heeftInvoer() || confirm("De les is nog niet afgesloten met Einde. Weggaan en de invoer kwijtraken?");
   function zetTab(t) {
-    if (tab === "les" && t === "les" && !$("#gViewLes").hidden) return;   // nog eens op Les tikken: niets wissen
+    if (tab === "les" && t === "les" && !$("#gViewLes").hidden) return;
     if (tab === "les" && t !== "les" && !magWeg()) return;
     tab = t;
     for (const [id, naam] of [["#gTabPersoon", "persoon"], ["#gTabRooster", "rooster"], ["#gTabLes", "les"]]) {
@@ -3404,7 +3014,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     if (key.length >= MIN_ZOEK) msg($("#msgGZoek"), "Geen persoon met V-nummer " + key + ".");
   }
   const mesosVan = (rooster) => (Array.isArray(rooster && rooster.mesos) ? rooster.mesos.filter((x) => x && Array.isArray(x.weken) && x.weken.length) : []);
-  // Heeft het rooster datums (planner), dan opent het op de week van vandaag; anders op de eerste week.
   function startWeek(rooster) {
     const { Logboek } = root, eerste = { meso: 0, wk: 0, les: null };
     let lopend = null;
@@ -3414,7 +3023,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     const wi = mi < 0 ? -1 : ms[mi].weken.findIndex((w) => w && String(w.wk) === String(lopend.week.wk));
     return mi < 0 || wi < 0 ? eerste : { meso: mi, wk: wi, les: null };
   }
-  // Roosterweergave uit de instructie-app (ongewijzigd, met eigen opmaakklassen).
   function tekenRooster() {
     const host = $("#gViewRooster"); host.textContent = "";
     const e = open.get(huidig), rooster = e && e.rooster;
@@ -3461,7 +3069,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
         }
         if (nr && middag) blok.append(middag);
         if (!L) return lijst.append(el("div", { class: "day" }, dnEl, blok));
-        // Een les aantikken: alleen die les, met alle info.
         const rij = el("button", { type: "button", class: "day", "aria-label": dn + ": " + (L.les || L.d || "les " + nr) + ", meer info" },
           dnEl, blok, el("span", { class: "pijl", "aria-hidden": "true", text: "›" }));
         rij.addEventListener("click", () => { rState = { ...rState, les: { nr, dag: String(dn), dagIndex: i } }; tekenRooster(); scrollTo(0, 0); });
@@ -3472,7 +3079,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     host.append(kaart((m.titel || m.naam) + " · week " + (w ? w.wk : "-") + (van ? " · " + Logboek.datumKort(van) : ""), lijst));
   }
 
-  // Eén les met alle info uit het FTS-overzicht.
   function tekenLes(host, rooster, m, w) {
     const { Logboek } = root;
     const { nr, dag, dagIndex } = rState.les, L = (rooster.lessen || {})[nr] || {};
@@ -3492,7 +3098,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     host.append(terug, kop);
   }
 
-  /* ---------- slot ---------- */
   function sluitGroepWeergave() {
     if (root.LesScherm) root.LesScherm.sluit();
     for (const id of ["#gPerson", "#gViewRooster", "#gDataInfo"]) $(id).textContent = "";
@@ -3504,7 +3109,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     $("#gHits").textContent = ""; $("#gLijst").textContent = "";
     for (const id of ["#msgGAll", "#msgGroepen"]) msg($(id), "");
   }
-  /** Alle groepen dicht en alles uit de pagina; de versleutelde bestanden blijven bewaard. */
   function vergrendel() {
     slotTeller++;
     open = new Map(); huidig = null; rState = { meso: 0, wk: 0, les: null };
@@ -3529,10 +3133,9 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     $("#gTabLes").addEventListener("click", () => zetTab("les"));
     $("#gQ").addEventListener("input", (e) => zoekInGroep(e.target.value));
     for (const id of ["#gQ", "#gQAll"]) $(id).addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); e.target.blur(); } });
-    try { groepen = (await opslag.get(KV_GROEPEN)) || []; } catch (_) { groepen = []; opslagFout = true; }   // niet stil: lijstScherm meldt het
+    try { groepen = (await opslag.get(KV_GROEPEN)) || []; } catch (_) { groepen = []; opslagFout = true; }
   }
 
-  /** Voor Logs: de MPT-uitslag van één V-nummer uit de geopende groep met deze code. */
   function uitslagVan(code, vnr) {
     const c = String(code || "").toUpperCase();
     if (!groepen.some((g) => g.code === c && g.mpt)) return { status: "geen" };
@@ -3544,7 +3147,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     catch (_) { return { status: "onleesbaar" }; }
   }
 
-  /** Voor het tabblad Les: de groep die nu bekeken wordt (alleen in geheugen), of null. */
   function huidigeGroep() {
     const e = huidig === null ? null : open.get(huidig);
     return e ? { code: huidig, naam: e.naam, uitslagen: e.uitslagen, rooster: e.rooster, bus: e.bus, heeftBusBestand: groepen.some((g) => g.code === huidig && g.bus) } : null;
@@ -3554,26 +3156,14 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
 })(globalThis);
 
 "use strict";
-/*
- * Tabblad Les (instructeurs, tablet/telefoon): binnen een geopende groep een les afnemen.
- * 1 les kiezen uit alle lessen van het rooster (of zelf een naam typen), 2 de onderdelen invullen (hardlopen: afstand en %,
- * kracht: oefening en % 1RM, speedmars: bepakking en afstand; een combiles heeft er meer), 3 V-nummers van wie er is,
- * 4 Einde: overzicht per V-nummer met doeltijd en kg (uit het groepsbestand, alleen op het scherm).
- * Bewaren: alleen met het brievenbus-bestand van de groep. De les (zonder doelen) wordt dan versleuteld voor de brievenbus
- * bewaard; alleen Beheer kan hem openen. "Lessen inleveren" maakt één bestand voor het dashboard.
- * Ontsleuteld alleen in geheugen; sluiten of vergrendelen maakt alles leeg.
- * Een les die nog loopt (of het overzicht na Einde) staat als concept op het toestel, versleuteld met een sleutel uit het
- * groepswachtwoord (PBKDF2, zoals de groepsbestanden). Zo wist het automatische slot (tablet in de zak tijdens het lopen),
- * vergrendelen of herladen de les niet: na het openen van de groep met het groepswachtwoord komt hij terug.
- */
 (function (root) {
   const { Basis, Brievenbus, Les, Testuitslag } = root;
   const { $, el, msg, busy } = Basis;
   const opslag = Basis.maakOpslag("mpt-groepen");
-  const KV_LESSEN = "lessen";          // { code: [{ id, gemaakt, naam, omschrijving, aantal, ingeleverd, bestand }] } bestand = versleuteld voor de brievenbus
+  const KV_LESSEN = "lessen";
   const MAX_BEWAARD = 300;
-  const KV_ZOUT = "conceptzout";       // willekeurig, per toestel; voor de sleutel van het concept
-  const kvConcept = (code) => "concept:" + code;   // { iv, data } versleuteld met de conceptsleutel
+  const KV_ZOUT = "conceptzout";
+  const kvConcept = (code) => "concept:" + code;
   const ITER = 600000;
   const enc = new TextEncoder(), dec = new TextDecoder();
   const b64 = (u8) => { let t = ""; for (let i = 0; i < u8.length; i += 0x8000) t += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(t); };
@@ -3584,20 +3174,20 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
   const datumTijd = (iso) => { const d = new Date(iso); return tweeCijfers(d.getDate()) + "-" + tweeCijfers(d.getMonth() + 1) + "-" + d.getFullYear() + " " + tweeCijfers(d.getHours()) + ":" + tweeCijfers(d.getMinutes()); };
   const NAAM_ONDERDEEL = { loop: "Hardlopen", kracht: "Kracht", speedmars: "Speedmars" };
 
-  let groep = null;          // { code, naam, uitslagen, rooster, bus, heeftBusBestand } van Groepen
-  let stap = "lijst";        // lijst | kies | details | aanwezig | einde
-  let les = null;            // { nr, d, naam }
+  let groep = null;
+  let stap = "lijst";
+  let les = null;
   let aan = { loop: false, kracht: false, speedmars: false };
-  let regels = { loop: [], kracht: [], speedmars: [] };   // invoer als tekst
+  let regels = { loop: [], kracht: [], speedmars: [] };
   let aanwezig = [];
   let filter = { q: "", d: "" };
-  let einde = null;          // { inhoud, bewaard } na Einde
-  let testInvoer = {};       // testles (1.00, 1.00b, 5.00): { vnr: { veld: tekst } } zoals ingetypt
-  let geheugen = new Map();  // id -> inhoud: lessen van deze sessie, om het overzicht nog eens te bekijken
-  let groepOpen = false;     // aanvinklijst van de groep open (stap Wie is er?)
-  let teller = 0;            // ophogen bij sluiten: wat daarna nog binnenkomt, wordt weggegooid
-  let sleutels = new Map();  // code -> CryptoKey voor het concept (alleen in geheugen, weg bij vergrendelen)
-  let metConcept = new Set();  // codes waarvan bij het openen een concept op het toestel stond
+  let einde = null;
+  let testInvoer = {};
+  let geheugen = new Map();
+  let groepOpen = false;
+  let teller = 0;
+  let sleutels = new Map();
+  let metConcept = new Set();
 
   const host = () => $("#gViewLes");
   const melding = () => $("#msgLes2");
@@ -3605,19 +3195,16 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
   const knop = (tekst, actie, klasse, extra) => { const b = el("button", { type: "button", class: klasse ?? "btn", ...(extra || {}) }, tekst); b.addEventListener("click", actie); return b; };
   const invoer = (waarde, attrs) => el("input", { type: "text", class: "fill", autocomplete: "off", autocorrect: "off", spellcheck: "false", value: String(waarde ?? ""), ...attrs });
 
-  /* ---------- opslag ---------- */
   async function bewaardeLessen() {
     const alle = await opslag.get(KV_LESSEN);
     const lijst = alle && typeof alle === "object" && Array.isArray(alle[groep.code]) ? alle[groep.code] : [];
     return { alle: alle && typeof alle === "object" ? alle : {}, lijst: lijst.filter((x) => x && typeof x === "object" && x.bestand) };
   }
   async function zetLessen(code, lijst) {
-    const { alle } = await bewaardeLessen();   // opnieuw lezen: een ander venster kan intussen iets hebben gewijzigd
+    const { alle } = await bewaardeLessen();
     await opslag.setAlles({ [KV_LESSEN]: { ...alle, [code]: lijst } });
   }
 
-  /* ---------- concept: lopende les, versleuteld met het groepswachtwoord ---------- */
-  /** Na het openen van een groep (Groepen): sleutel voor het concept afleiden. Geeft true als er een concept klaarstaat. */
   async function sleutel(code, pw) {
     let zout = await opslag.get(KV_ZOUT);
     if (typeof zout !== "string") { zout = b64(crypto.getRandomValues(new Uint8Array(16))); await opslag.setAlles({ [KV_ZOUT]: zout }); }
@@ -3628,9 +3215,7 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     metConcept = new Set([...metConcept].filter((c) => c !== code).concat(heeft ? [code] : []));
     return heeft;
   }
-  // Een les loopt van de invoer tot en met de tijden; een eerder bewaarde les opnieuw bekijken is geen lopende les.
   const isBezig = () => stap === "details" || stap === "aanwezig" || (stap === "einde" && Boolean(einde) && !einde.bewaard);
-  /** Huidige les als concept bewaren (of weghalen als er geen les loopt). Fout bij bewaren: melding, de les zelf loopt door. */
   async function bewaarConcept() {
     if (!groep) return;
     const code = groep.code, k = sleutels.get(code);
@@ -3644,7 +3229,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
       metConcept = new Set([...metConcept, code]);
     } catch (_) { const m = melding(); if (m) msg(m, "Let op: de les kon niet tussentijds bewaard worden op dit toestel. Niet vergrendelen tot Einde."); }
   }
-  /** Concept terugzetten. Onleesbaar (ander wachtwoord, beschadigd): weghalen. Geeft true als er iets hersteld is. */
   async function herstelConcept(code) {
     const k = sleutels.get(code), w = await opslag.get(kvConcept(code));
     if (!k || !w) return false;
@@ -3659,7 +3243,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     } catch (_) { await opslag.setAlles({ [kvConcept(code)]: null }); metConcept = new Set([...metConcept].filter((x) => x !== code)); return false; }
   }
 
-  /* ---------- schermen ---------- */
   function teken() {
     const h = host(); if (!h) return;
     h.textContent = "";
@@ -3670,7 +3253,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
   }
   const naar = (s) => { stap = s; teken(); scrollTo(0, 0); bewaarConcept(); };
 
-  // Stap 0: gegeven lessen, nieuwe les, inleveren.
   async function tekenLijst(h) {
     const t = teller;
     const nieuw = knop("Nieuwe les", () => { les = null; aan = { loop: false, kracht: false, speedmars: false }; regels = { loop: [], kracht: [], speedmars: [] }; aanwezig = []; einde = null; testInvoer = {}; naar("kies"); }, "btn", { id: "btnLesNieuw" });
@@ -3718,14 +3300,13 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     try {
       const ids = new Set(items.map((x) => x.id));
       await zetLessen(code, (await bewaardeLessen()).lijst.map((x) => (ids.has(x.id) ? { ...x, ingeleverd: true } : x)));
-    } catch (_) { /* bestand is gemaakt; alleen het vinkje "ingeleverd" kon niet bewaard worden */ }
+    } catch (_) {   }
     if (t !== teller) return;
     await tekenLijstOpnieuw();
     msg(melding(), (uitkomst === "gedeeld" ? "Gedeeld: " : "Bestand gemaakt: ") + naam + ". Lees het in op het dashboard (Bestanden inlezen).", "ok");
   }
   async function tekenLijstOpnieuw() { stap = "lijst"; teken(); }
 
-  // Stap 1: les kiezen uit alle lessen van het rooster, of zelf een naam typen.
   function tekenKies(h) {
     h.append(knop("‹ Les", () => naar("lijst"), "back"));
     const lessen = Object.entries((groep.rooster && groep.rooster.lessen) || {}).filter(([, L]) => L && typeof L === "object").sort((a, b) => natuurlijk(a[0], b[0]));
@@ -3765,7 +3346,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
 
   const roosterLes = (nr) => (nr && groep.rooster && groep.rooster.lessen && typeof groep.rooster.lessen[nr] === "object" ? groep.rooster.lessen[nr] : null);
   const tekstGetal = (x) => (x === null || x === undefined ? "" : String(x).replace(".", ","));
-  // Les gekozen: onderdelen voorinvullen uit Zone, Km en Opdracht van de les (Les.voorstel). Niets gevonden: hardlopen niet aan.
   function kiesLes(gekozen) {
     les = { nr: gekozen.nr, d: gekozen.d, naam: gekozen.naam };
     const v = Les.voorstel(roosterLes(gekozen.nr) || { d: gekozen.d, les: gekozen.naam });
@@ -3775,28 +3355,25 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     const oef = groep.uitslagen ? groep.uitslagen.oefeningen() : [];
     const standaardOef = oef.find((k) => k.r === Number(inv.B36)) || oef[0];
     regels = {
-      // niets gevonden: leeg laten (leeg = alleen aanwezigheid), niet een standaard die op een andere les slaat
       loop: [v.loop ? { m: tekstGetal(v.loop.m), pct: tekstGetal(v.loop.pct), basis: v.loop.basis } : soort === "vast" ? { m: "", pct: "", basis: "OP" } : { m: String(inv.B51 ?? 400), pct: String(inv.E51 ?? 80), basis: "OP" }],
-      // oefeningen die in de lesnaam staan (military press = overhead press); anders de standaard uit het groepsbestand
       kracht: (() => { const uitNaam = Les.oefeningenUit(gekozen.naam, oef); return uitNaam.length ? uitNaam.map((n) => ({ naam: n, pct: "80" })) : [{ naam: standaardOef ? standaardOef.naam : "", pct: "80" }]; })(),
       speedmars: [{ kg: String(inv.B78 ?? 15), km: tekstGetal(v.speedmarsKm ?? inv.B86 ?? 9) }]
     };
-    if (Testuitslag.isTestles(gekozen.nr)) { aan = { loop: false, kracht: false, speedmars: false }; return naar("aanwezig"); }   // testles: geen doelen, wel uitslagen invullen
-    naar(soort === "geen" ? "aanwezig" : "details");   // zwemmen, MMA …: geen doelen, meteen de aanwezigen
+    if (Testuitslag.isTestles(gekozen.nr)) { aan = { loop: false, kracht: false, speedmars: false }; return naar("aanwezig"); }
+    naar(soort === "geen" ? "aanwezig" : "details");
   }
 
-  // Stap 2: wat zit er in de les.
   function tekenDetails(h) {
     h.append(knop("‹ Andere les", () => naar("kies"), "back"));
     const kop = kaart(les.naam, el("p", { class: "muted small", style: "margin-top:0", text: [les.nr ? "Les " + les.nr : "Eigen les", les.d].filter(Boolean).join(" · ") }));
     const L = roosterLes(les.nr);
-    if (L) {   // wat het rooster over de les zegt (FTS-overzicht D, E, F en Toelichting)
+    if (L) {
       const rijen = el("div", { class: "lesinfo" });
       for (const [k, w] of [["Zone / intensiteit", L.zone], ["Km totaal", L.km], ["Opdracht", L.opdr]]) if (w) rijen.append(el("div", null, el("span", { text: k }), el("b", { text: String(w) })));
       if (rijen.children.length) kop.append(rijen);
       if (L.uitleg) kop.append(el("details", { class: "uitleg" }, el("summary", { text: "Toelichting" }), el("p", { text: String(L.uitleg).slice(0, 2000) })));
     }
-    if (Les.invoerSoort(les.d, !les.nr) === "kies") {   // alleen bij COMBI of een eigen les: zelf kiezen wat erin zit
+    if (Les.invoerSoort(les.d, !les.nr) === "kies") {
       const chips = el("div", { class: "chips", role: "group", "aria-label": "Onderdelen" });
       for (const s of Object.keys(NAAM_ONDERDEEL)) chips.append(knop(NAAM_ONDERDEEL[s], () => { leesDetails(); aan = { ...aan, [s]: !aan[s] }; teken(); bewaarConcept(); }, "", { "aria-pressed": String(aan[s]) }));
       kop.append(el("h3", { text: "Wat zit er in de les?" }), chips, el("p", { class: "note", text: "Zet aan wat erin zit. Niets aan: alleen aanwezigheid." }));
@@ -3820,7 +3397,7 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
           for (const o of oef) input.append(el("option", { value: o.naam, text: o.naam }));
           if (!oef.length) input.append(el("option", { value: "", text: "Geen oefeningen in het groepsbestand" }));
           input.value = r.naam;
-        } else if (veld === "basis") {   // hardlopen: % van optimale prestatie (OP) of van de anaerobe drempel (AD)
+        } else if (veld === "basis") {
           input = el("select", { class: "fill", "data-veld": veld, "aria-label": label });
           input.append(el("option", { value: "OP", text: "OP (prestatie)" }), el("option", { value: "AD", text: "AD (drempel)" }));
           input.value = r.basis === "AD" ? "AD" : "OP";
@@ -3837,7 +3414,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     return k;
   }
 
-  /** Invoer van het scherm terug in `regels` (nieuwe objecten). */
   function leesDetails() {
     const nieuw = { loop: [...regels.loop], kracht: [...regels.kracht], speedmars: [...regels.speedmars] };
     for (const rij of host().querySelectorAll(".lesregel")) {
@@ -3847,18 +3423,16 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     }
     regels = nieuw;
   }
-  /** De onderdelen als getallen, gecontroleerd; null (met melding) als er iets niet klopt. */
   function gelezenOnderdelen() {
     if (stap === "details") leesDetails();
     const g = Les.leesGetal;
-    const gevuld = (r, velden) => velden.some((v) => String(r[v] ?? "").trim());   // een helemaal lege regel telt niet mee
+    const gevuld = (r, velden) => velden.some((v) => String(r[v] ?? "").trim());
     const o = { loop: aan.loop ? regels.loop.filter((r) => gevuld(r, ["m", "pct"])).map((r) => ({ m: g(r.m), pct: g(r.pct), basis: r.basis === "AD" ? "AD" : "OP" })) : [],
       kracht: aan.kracht ? regels.kracht.filter((r) => gevuld(r, ["pct"])).map((r) => ({ naam: r.naam, pct: g(r.pct) })) : [],
       speedmars: aan.speedmars ? regels.speedmars.filter((r) => gevuld(r, ["kg", "km"])).map((r) => ({ kg: g(r.kg), km: g(r.km) })) : [] };
     try { return Les.controleerOnderdelen(o); } catch (e) { msg(melding(), e.message); return null; }
   }
 
-  // Stap 3: wie is er.
   function tekenAanwezig(h) {
     const isTest = Testuitslag.isTestles(les.nr);
     const zonderInvoer = isTest || Les.invoerSoort(les.d, !les.nr) === "geen";
@@ -3878,10 +3452,8 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     veld.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); voegToe(); } });
     const leden = groep.uitslagen ? groep.uitslagen.leden() : [];
     const zet = (nieuw) => { if (zetAanwezig(nieuw.slice(0, Les.MAX_AANWEZIG))) { teken(); bewaarConcept(); } };
-    // Knop Groep: de V-nummers uit het groepsbestand om aan te vinken (aangevinkt = aanwezig).
     const groepKnop = leden.length ? knop((groepOpen ? "Lijst sluiten" : "Groep") + " (" + leden.length + ")", () => {
       groepOpen = !groepOpen; teken();
-      // Op een telefoon valt de lijst onder de vouw: er naartoe schuiven, anders lijkt de knop niets te doen.
       const k = groepOpen && document.querySelector("#gViewLes .lesgroep");
       if (k && k.closest(".card").scrollIntoView) k.closest(".card").scrollIntoView({ block: "start", behavior: "smooth" });
     }, "btn sec", { id: "btnLesGroep", "aria-expanded": String(groepOpen) }) : null;
@@ -3913,11 +3485,9 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
       losse ? el("p", { class: "note", text: "Tik op een V-nummer om het weg te halen." }) : null));
     if (vinkKaart) h.append(vinkKaart);
     h.append(knop(isTest ? "Uitslagen invullen" : "Tijden tonen", toonTijden, "btn", { id: "btnLesTijden" }));
-    // Zonder groepslijst meteen typen; met lijst niet (anders schuift het toetsenbord over de lijst).
     setTimeout(() => { if (stap === "aanwezig" && !aanwezig.length && !leden.length) { const n = $("#lesVnr"); if (n) n.focus(); } }, 30);
   }
 
-  /** Tijden tonen: het overzicht per V-nummer om de les mee te geven. Nog niet bewaard; dat doet Einde. */
   function toonTijden() {
     const onderdelen = gelezenOnderdelen();
     if (!onderdelen) return;
@@ -3927,12 +3497,10 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     naar("einde");
   }
 
-  /** Einde: de les is gegeven. Bewaren (met brievenbus) en terug naar de lijst. */
   async function opEinde() {
     if (!einde || einde.bewaard) return;
     let inhoud = einde.inhoud;
     if (Testuitslag.isTestles(inhoud.les.nr)) {
-      // wat nog in een veld staat (zonder change, bijv. meteen op Einde getikt) ook meenemen
       for (const inp of host().querySelectorAll("input[data-vnr][data-veld]")) testInvoer = { ...testInvoer, [inp.dataset.vnr]: { ...(testInvoer[inp.dataset.vnr] || {}), [inp.dataset.veld]: inp.value } };
       const testen = gelezenTesten(inhoud);
       if (!testen) return;
@@ -3961,7 +3529,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     else msg(melding(), "Les afgesloten, maar niet bewaard: het brievenbus-bestand van deze groep staat niet open op dit toestel.");
   }
 
-  /** Komt (een deel van) de waarden uit een eerdere test? Dan de datum erbij, zoals bij Persoon. */
   function oudeTest(p) {
     try {
       const sv = groep.uitslagen.samenvatting(p);
@@ -3971,7 +3538,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     return "";
   }
 
-  // Stap 4: overzicht per V-nummer.
   function tekenEinde(h) {
     if (Testuitslag.isTestles(einde.inhoud.les.nr)) return tekenTest(h);
     const { inhoud, bewaard } = einde, o = inhoud.onderdelen;
@@ -3992,7 +3558,7 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     tabel.append(el("thead", null, el("tr", null, el("th", { text: "V-nummer" }), ...kolommen.map((k) => el("th", { text: k })))));
     const body = el("tbody");
     let onbekend = 0;
-    const mist = new Map();   // wat ontbreekt -> aantal personen
+    const mist = new Map();
     for (const v of inhoud.aanwezig) {
       const p = groep.uitslagen ? groep.uitslagen.zoek(v) : null;
       if (!p) onbekend++;
@@ -4015,12 +3581,7 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     h.append(bewaard ? knop("Klaar", () => { einde = null; naar("lijst"); }, "btn sec", { id: "btnLesKlaar" }) : knop("Einde", opEinde, "btn", { id: "btnLesEinde" }));
   }
 
-  /* ---------- testles: uitslagen per V-nummer ---------- */
   const heeftTestInvoer = (v) => Object.values(testInvoer[v] || {}).some((t) => String(t).trim());
-  /**
-   * Nieuwe lijst aanwezigen. Wie wegvalt en al een ingetypte uitslag heeft: eerst vragen, en die uitslag dan ook weghalen
-   * (anders zou hij stil verdwijnen bij Einde, of terugkomen bij opnieuw aanvinken). Geeft false als de gebruiker annuleert.
-   */
   function zetAanwezig(nieuw) {
     const weg = aanwezig.filter((v) => !nieuw.includes(v) && heeftTestInvoer(v));
     if (weg.length && !confirm((weg.length === 1 ? weg[0] + " heeft" : weg.length + " V-nummers hebben") + " al een ingevulde uitslag (" + weg.slice(0, 5).join(", ") + (weg.length > 5 ? " …" : "")
@@ -4032,7 +3593,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
   let conceptKlok = null;
   const bewaarConceptStraks = () => { clearTimeout(conceptKlok); conceptKlok = setTimeout(bewaarConcept, CONCEPT_WACHT_MS); };
   const CONCEPT_WACHT_MS = 400;
-  /** De ingetypte uitslagen als waarden { vnr: waarden }; null (met melding) als er iets niet klopt. */
   function gelezenTesten(inhoud) {
     const testen = {};
     for (const v of inhoud.aanwezig) {
@@ -4063,9 +3623,7 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
         const soort = Testuitslag.VELDEN[veld].soort, isTijd = soort === "tijd";
         const inp = invoer((testInvoer[v] || {})[veld] || "", { inputmode: isTijd || soort === "aantal" ? "numeric" : "decimal", maxlength: isTijd ? "5" : "8", placeholder: PLACEHOLDER[soort],
           "aria-label": v + " " + Testuitslag.VELDEN[veld].label, name: "search-test" + veld, "data-vnr": v, "data-veld": veld });
-        // Bij elke toets bijhouden (en kort daarna bewaren): het automatische slot wacht niet tot het veld de focus verliest.
         const lees = () => { testInvoer = { ...testInvoer, [v]: { ...(testInvoer[v] || {}), [veld]: inp.value } }; };
-        // Tijd: alleen cijfers typen, de dubbele punt komt vanzelf (308 -> 3:08).
         inp.addEventListener("input", () => { if (isTijd) inp.value = Testuitslag.autoTijd(inp.value); lees(); bewaarConceptStraks(); });
         inp.addEventListener("change", () => { lees(); clearTimeout(conceptKlok); bewaarConcept(); });
         return el("td", null, inp);
@@ -4079,8 +3637,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     h.append(bewaard ? knop("Klaar", () => { einde = null; naar("lijst"); }, "btn sec", { id: "btnLesKlaar" }) : knop("Einde", opEinde, "btn", { id: "btnLesEinde" }));
   }
 
-  /* ---------- in en uit ---------- */
-  /** Tabblad Les openen voor deze groep (van Groepen). Begint op de lijst, of op de les die nog liep (concept). */
   async function start(g) {
     teller++;
     const t = teller;
@@ -4093,55 +3649,41 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     teken();
     msg(melding(), stap === "einde" ? (Testuitslag.isTestles(les && les.nr) ? "De ingevulde uitslagen staan weer klaar. Druk op Einde als de test klaar is." : "De tijden van de les staan weer klaar. Druk op Einde als de les klaar is.") : "De les van daarnet is hersteld. Ga verder waar je was.", "ok");
   }
-  /** Voor Groepen (verwijderen/wissen): aantal bewaarde lessen dat nog niet is ingeleverd, voor één code of (null) alle. */
   async function nietIngeleverd(code) {
     const alle = (await opslag.get(KV_LESSEN)) || {};
     return Object.entries(alle && typeof alle === "object" ? alle : {}).filter(([c]) => code === null || c === code)
       .reduce((n, [, l]) => n + (Array.isArray(l) ? l.filter((x) => x && !x.ingeleverd).length : 0), 0);
   }
-  /** Groep verwijderd: ook zijn lessen en concept weg. */
   async function wisGroep(code) {
     const alle = (await opslag.get(KV_LESSEN)) || {};
     const rest = Object.fromEntries(Object.entries(alle && typeof alle === "object" ? alle : {}).filter(([c]) => c !== code));
     await opslag.setAlles({ [KV_LESSEN]: rest, [kvConcept(code)]: null });
   }
-  /** Staat er (bij het openen) een lopende les voor deze groep? Dan opent Groepen meteen op Les. */
   const heeftConcept = (code) => metConcept.has(code);
-  /** Tabblad dicht (andere tab, andere groep, vergrendelen): alles uit beeld en uit geheugen. */
   function sluit() {
-    // Nog niet bewaarde toetsaanslagen eerst wegschrijven (bewaarConcept leest alles meteen, vóór het wissen hieronder).
     if (conceptKlok) { clearTimeout(conceptKlok); conceptKlok = null; bewaarConcept(); }
     teller++;
     groep = null; stap = "lijst"; les = null; aanwezig = []; einde = null; groepOpen = false; testInvoer = {};
     aan = { loop: false, kracht: false, speedmars: false }; regels = { loop: [], kracht: [], speedmars: [] }; filter = { q: "", d: "" };
     const h = host(); if (h) h.textContent = "";
   }
-  /** Vergrendelen: ook de lessen van deze sessie uit het geheugen. */
   function vergrendel() { sluit(); geheugen = new Map(); sleutels = new Map(); metConcept = new Set(); }
 
-  /** Is er een les bezig die nog niet met Einde is afgesloten (en waar al iets in staat)? */
-  // Met conceptsleutel gaat er niets verloren (het concept komt terug); zonder: bevestiging vragen.
   const heeftInvoer = () => Boolean(groep) && !sleutels.has(groep.code) && (stap === "details" || stap === "aanwezig") && (aanwezig.length > 0 || stap === "aanwezig");
 
   root.LesScherm = Object.freeze({ start, sluit, vergrendel, heeftInvoer, sleutel, heeftConcept, nietIngeleverd, wisGroep });
 })(globalThis);
 
 "use strict";
-/*
- * Opslag van de instructeurs op deze pc (IndexedDB "mpt-log-beheer"), gedeeld door de instructeurs-pagina en het dashboard.
- * Alles in de opslag is versleuteld: sleutelbestanden met het instructeurswachtwoord, logs en plan voor de brievenbus,
- * het bestand voor de mariniers met het groepswachtwoord. Ontsleuteld wordt alleen in geheugen.
- * Beide pagina's lezen altijd opnieuw wat er op de pc staat: een ander venster (of de andere pagina) kan intussen iets hebben gewijzigd.
- */
 (function (root) {
   const { Basis, Kluis, Logboek, Brievenbus, Overzicht } = root;
-  const KV_BUSSEN = "bussen";                          // { code: sleutelbestand } - privésleutel versleuteld
-  const kvLogs = (code) => "logs:" + code;             // [logbestand, ...] - versleuteld voor de brievenbus
-  const kvRooster = (code) => "rooster:" + code;       // plan uit het rooster - versleuteld voor de brievenbus
-  const kvGroep = (code) => "groep:" + code;           // bestand voor de mariniers - versleuteld met het groepswachtwoord
-  const kvLeden = (code) => "leden:" + code;           // ledenlijst (alleen V-nummers, uit het groepsbestand) - versleuteld voor de brievenbus
-  const kvLessen = (code) => "lessen:" + code;         // [les, ...] gegeven lessen met aanwezigen (van de tablet) - elk versleuteld voor de brievenbus
-  const kvTesten = (code) => "testen:" + code;         // { besluiten, naarExcel } akkoord/geweigerd bij eigen testuitslagen - versleuteld voor de brievenbus
+  const KV_BUSSEN = "bussen";
+  const kvLogs = (code) => "logs:" + code;
+  const kvRooster = (code) => "rooster:" + code;
+  const kvGroep = (code) => "groep:" + code;
+  const kvLeden = (code) => "leden:" + code;
+  const kvLessen = (code) => "lessen:" + code;
+  const kvTesten = (code) => "testen:" + code;
   const opslag = Basis.maakOpslag("mpt-log-beheer");
 
   const codeLabel = (code) => (code ? "Groep " + code : "Groep zonder code");
@@ -4149,10 +3691,8 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
   const foutTekst = (e) => (e instanceof Brievenbus.BusFout || e instanceof Kluis.KluisFout || e instanceof Overzicht.OverzichtFout || e instanceof Logboek.LogFout || e instanceof Logboek.RoosterFout || isLesFout(e) ? e.message : "Er ging iets mis. Probeer het opnieuw.");
   const isZelfdeBestand = (a, b) => ["publiek", "salt", "iv", "data", "gemaakt"].every((veld) => a[veld] === b[veld]);
 
-  // Een beschadigde regel (geen object) wordt overgeslagen, anders blijft de hele pagina leeg.
   const alleenGeldig = (alle) => Object.fromEntries(Object.entries(alle && typeof alle === "object" ? alle : {}).filter(([, w]) => w && typeof w === "object"));
   const bewaardeBussen = async () => alleenGeldig(await opslag.get(KV_BUSSEN));
-  /** Sleutelbestand bewaren naast wat er al staat. Andere brievenbus: het bewaarde bestand voor de mariniers hoort er dan niet meer bij. */
   async function bewaarBus(sleutelBestand, isAndereBus) {
     const bijgewerkt = { ...(await bewaardeBussen()), [sleutelBestand.code]: sleutelBestand };
     await opslag.setAlles({ [KV_BUSSEN]: bijgewerkt, ...(isAndereBus ? { [kvGroep(sleutelBestand.code)]: null } : {}) });
@@ -4163,14 +3703,13 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     const gelezen = [], onleesbaar = [];
     for (const bestand of bestanden) {
       try { gelezen.push({ bestand, inhoud: Overzicht.controleerInhoud(await Brievenbus.openLogBestand(bestand, bus), code, Date.now()) }); }
-      catch (e) { if (e instanceof Brievenbus.BusFout) onleesbaar.push(bestand); }   // voor een andere brievenbus: bewaren maar niet tonen; ongeldige inhoud vervalt
+      catch (e) { if (e instanceof Brievenbus.BusFout) onleesbaar.push(bestand); }
     }
     const nieuwste = Overzicht.nieuwstePerPersoon(gelezen.map((g) => g.inhoud));
     const geldend = gelezen.filter((g) => nieuwste.includes(g.inhoud));
     return { inhouden: nieuwste, bestanden: geldend.map((g) => g.bestand), bestandVan: new Map(geldend.map((g) => [g.inhoud.vnr, g.bestand])), onleesbaar };
   }
   const bewaardeLijst = async (code) => { const l = await opslag.get(kvLogs(code)); return Array.isArray(l) ? l : []; };
-  /** De logs zoals ze nu op de pc staan, plus eventueel nieuwe. */
   async function bewaardeLogs(bus, code, extra) {
     return leesLogs(bus, code, [...(await bewaardeLijst(code)), ...extra]);
   }
@@ -4179,26 +3718,21 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     const bewaard = await opslag.get(kvRooster(code));
     if (!bewaard) return null;
     try { return Overzicht.controleerPlan(await Brievenbus.openLogBestand(bewaard, bus)); }
-    catch (_) { return null; }   // van een andere brievenbus: opnieuw inlezen
+    catch (_) { return null; }
   }
-  /** Plan bewaren, versleuteld voor de brievenbus zelf: daarna volstaat het instructeurswachtwoord. */
   async function bewaarPlan(code, bus, plan) {
     await opslag.setAlles({ [kvRooster(code)]: await Brievenbus.versleutelVoorBus(plan, bus.publiek, code, new Date().toISOString()) });
   }
-  /** Ledenlijst van de groep (V-nummers) of null. Van een andere brievenbus of beschadigd: null (opnieuw inlezen). */
   async function leesLeden(bus, code) {
     const bewaard = await opslag.get(kvLeden(code));
     if (!bewaard || !root.Dashboard) return null;
     try { return (await leesLedenMetDatum(bus, bewaard)).leden; } catch (_) { return null; }
   }
-  /** Ledenlijst plus de datum van het groepsbestand waar hij uit kwam (om een ouder bestand niet over een nieuwer te zetten). */
   async function leesLedenMetDatum(bus, bewaard) {
     const l = await Brievenbus.openLogBestand(bewaard, bus);
     return { leden: root.Dashboard.controleerLeden(l && l.leden), gemaakt: l && typeof l.gemaakt === "string" ? l.gemaakt : "" };
   }
-  /* ---------- gegeven lessen (aanwezigheid, van de tablet) ---------- */
   const bewaardeLessen = async (code) => { const l = await opslag.get(kvLessen(code)); return Array.isArray(l) ? l.filter((w) => w && typeof w === "object") : []; };
-  /** Lessen openen en controleren; per les (id) één keer. Van een andere brievenbus: bewaren maar niet tonen. */
   async function leesLessen(bus, code, bestanden) {
     const gelezen = [], onleesbaar = [];
     if (!root.Les) return { lessen: [], bestanden: [], bestandVan: new Map(), onleesbaar: bestanden };
@@ -4210,10 +3744,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     const geldend = gelezen.filter((g) => lessen.includes(g.les));
     return { lessen, bestanden: geldend.map((g) => g.bestand), bestandVan: new Map(geldend.map((g) => [g.les.id, g.bestand])), onleesbaar };
   }
-  /**
-   * Lessenbestanden ([{ naam, w }], van de tablet) van een geopende groep controleren en bewaren naast wat er al staat.
-   * Een les die er al staat (zelfde id) telt één keer.
-   */
   async function lessenErbij(geladen, items) {
     if (!zelfdeBus(geladen.code, geladen.bus)) throw new Overzicht.OverzichtFout(VERVANGEN);
     const goed = [], geweigerd = [];
@@ -4235,10 +3765,9 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     const nieuw = [], gezien = new Set();
     for (const g of goed) if (!bekend.has(g.les.id) && !gezien.has(g.les.id)) { gezien.add(g.les.id); nieuw.push(g); }
     await opslag.setAlles({ [kvLessen(geladen.code)]: [...oud.onleesbaar, ...oud.bestanden, ...nieuw.map((g) => g.bestand)] });
-    const al = new Set(goed.map((g) => g.les.id).filter((id) => !gezien.has(id))).size;   // elke les één keer, ook als hij twee keer gekozen is
+    const al = new Set(goed.map((g) => g.les.id).filter((id) => !gezien.has(id))).size;
     return { geladen: { ...geladen, lessen: root.Les.uniek([...oud.lessen, ...nieuw.map((g) => g.les)]) }, nieuw: nieuw.length, testen: nieuw.reduce((n, g) => n + Object.keys(g.les.testen || {}).length, 0), overgeslagen: al, geweigerd };
   }
-  /** Eén les van de pc halen (verkeerd ingevoerd of vals). */
   async function lesWeg(geladen, id) {
     if (!zelfdeBus(geladen.code, geladen.bus)) throw new Overzicht.OverzichtFout(VERVANGEN);
     const oud = await leesLessen(geladen.bus, geladen.code, await bewaardeLessen(geladen.code));
@@ -4247,17 +3776,12 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     return { ...geladen, lessen: blijft };
   }
 
-  /* ---------- testuitslagen: besluiten van de instructeur en wat al naar Excel ging ---------- */
   const leegBesluit = () => ({ besluiten: {}, naarExcel: [] });
   async function leesTestBesluiten(bus, code) {
     const T = root.Testuitslag, bewaard = await opslag.get(kvTesten(code));
     if (!T || !bewaard) return leegBesluit();
-    try { return T.controleerBesluiten(await Brievenbus.openLogBestand(bewaard, bus)); } catch (_) { return leegBesluit(); }   // van een andere brievenbus of beschadigd: opnieuw beoordelen
+    try { return T.controleerBesluiten(await Brievenbus.openLogBestand(bewaard, bus)); } catch (_) { return leegBesluit(); }
   }
-  /**
-   * Besluiten (sleutel -> "akkoord"/"geweigerd") en/of sleutels die naar Excel gingen erbij zetten. Leest eerst opnieuw wat op de pc staat
-   * (een ander venster kan intussen iets hebben besloten). Geeft de groep met de nieuwe stand terug.
-   */
   async function testBesluitBewaar(geladen, { besluiten, naarExcel }) {
     if (!zelfdeBus(geladen.code, geladen.bus)) throw new Overzicht.OverzichtFout(VERVANGEN);
     const oud = await leesTestBesluiten(geladen.bus, geladen.code);
@@ -4266,7 +3790,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     return { ...geladen, testBesluit: nieuw };
   }
 
-  /** Alles van één groep met een geopende brievenbus: logs (nieuwste per V-nummer), rooster, ledenlijst, gegeven lessen en het bestand voor de mariniers. */
   async function laadMetBus(code, bus) {
     const { inhouden, bestanden, bestandVan, onleesbaar } = await leesLogs(bus, code, await bewaardeLijst(code));
     const groepBestand = (await opslag.get(kvGroep(code))) || null, plan = await leesPlan(bus, code), leden = await leesLeden(bus, code);
@@ -4275,24 +3798,20 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     return { bus, code, bestanden, onleesbaar, inhouden, bestandVan, keuze: null, groepBestand, plan, leden, lessen: lessen.lessen, lessenOnleesbaar: lessen.onleesbaar.length, testBesluit };
   }
 
-  /* ---------- voor het dashboard: alle groepen in één keer ---------- */
-  let bussen = {};   // laatst gelezen sleutelbestanden (versleuteld)
+  let bussen = {};
   const VERVANGEN = "De sleutel van deze groep is intussen vervangen. Open het dashboard opnieuw.";
   const zelfdeBus = (code, bus) => Boolean(bussen[code]) && bussen[code].publiek === bus.publiek;
   async function ververs() { bussen = await bewaardeBussen(); return bussen; }
   const codes = () => Object.keys(bussen);
-  /** Eén groep openen met een instructeurswachtwoord. Null bij een verkeerd wachtwoord. */
   async function laadGroep(code, pw) {
     let bus;
     try { bus = await Brievenbus.openBrievenbus(bussen[code], pw); } catch (e) { if (e instanceof Brievenbus.BusFout) return null; throw e; }
     return laadMetBus(code, bus);
   }
-  /** Opnieuw inlezen uit de opslag; null als de sleutel van deze groep intussen is vervangen (de groep is dan weer dicht). */
   async function herlaad(code, bus) {
     await ververs();
     return zelfdeBus(code, bus) ? laadMetBus(code, bus) : null;
   }
-  /** Sleutelbestand erbij zonder vragen: alleen een nieuwe code. Een andere brievenbus voor een bestaande code vervang je in Logs (met waarschuwing). */
   async function sleutelErbij(w) {
     await ververs();
     const bestaand = bussen[w.code];
@@ -4300,7 +3819,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     bussen = await bewaarBus(w, false);
     return "nieuw";
   }
-  /** Logbestanden ([{ naam, bestand }]) van een geopende groep controleren en bewaren, samen met wat er al op de pc staat. */
   async function logsErbij(geladen, items) {
     if (!zelfdeBus(geladen.code, geladen.bus)) throw new Overzicht.OverzichtFout(VERVANGEN);
     const goed = [], geweigerd = [];
@@ -4316,20 +3834,11 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     const nieuw = goed.filter((b) => gelezen.bestanden.includes(b)).length;
     return { geladen: { ...geladen, ...gelezen }, nieuw, overgeslagen: goed.length - nieuw, geweigerd };
   }
-  /** Rooster openen met een groepswachtwoord, zonder iets te bewaren. Null als het wachtwoord niet past; andere fouten (code klopt niet, opbouw) gaan door. */
   async function roosterOpen(w, pw) {
     let geopend;
     try { geopend = await Kluis.openRooster(w, pw); } catch (e) { if (e instanceof Kluis.KluisFout && e.code === "WACHTWOORD") return null; throw e; }
     return { code: geopend.code || "", plan: Overzicht.controleerPlan(Logboek.planVan(Logboek.controleerRooster(geopend.rooster))) };
   }
-  /**
-   * Plan bewaren voor de brievenbus. Staat het bestand voor de mariniers op deze pc, dan moet hetzelfde groepswachtwoord dat openen
-   * en bij deze brievenbus horen: een rooster dat met het wachtwoord van een andere groep is gemaakt, wordt zo geweigerd.
-   */
-  /**
-   * Staat het bestand voor de mariniers op deze pc, dan moet het groepswachtwoord dat openen en bij deze brievenbus horen.
-   * Zo wordt een rooster dat met het wachtwoord van een andere groep is gemaakt geweigerd (dashboard én Logs).
-   */
   async function controleerGroepWachtwoord(geladen, pw) {
     if (!geladen.groepBestand) return;
     let bb = null;
@@ -4342,7 +3851,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     await bewaarPlan(geladen.code, geladen.bus, plan);
     return { ...geladen, plan };
   }
-  /** Groepsbestand (uitslagen) openen met het groepswachtwoord en alleen de V-nummers houden. Null als het wachtwoord niet past. */
   async function ledenOpen(w, pw) {
     let geopend;
     try { geopend = await Kluis.openUitslagen(w, pw); } catch (e) { if (e instanceof Kluis.KluisFout && e.code === "WACHTWOORD") return null; throw e; }
@@ -4350,11 +3858,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
     if (!leden.length) throw new Overzicht.OverzichtFout("Dit groepsbestand bevat geen V-nummers. Ledenlijst niet ingelezen.");
     return { code: geopend.code || "", leden, gemaakt: String(w.gemaakt || "") };
   }
-  /**
-   * Ledenlijst bewaren voor de brievenbus (zelfde controle van het groepswachtwoord als bij het rooster).
-   * Een ouder groepsbestand (datum op het bestand) vervangt een nieuwer niet: dan OverzichtFout.
-   * Een lijst die maar weinig V-nummers bevat van wie al inleverde, past niet bij deze groep: dan ook OverzichtFout.
-   */
   const MIN_OVERLAP = 0.5;
   async function ledenBewaar(geladen, nieuw, pw) {
     if (!zelfdeBus(geladen.code, geladen.bus)) throw new Overzicht.OverzichtFout(VERVANGEN);
@@ -4381,7 +3884,6 @@ table.overzicht button{background:none;border:0;padding:0;font:inherit;font-weig
 })(globalThis);
 
 "use strict";
-/* COMBATREADY Instructeur - schermen. Brievenbus maken, logbestanden inlezen, overzicht per week en per persoon. */
 (() => {
 const { Basis, Kluis, Logboek, Brievenbus, Overzicht, Grafiek, Maken, Groepen, Uitslagen, BeheerOpslag, Les } = globalThis;
 const { $, el, msg, busy } = Basis;
@@ -4392,31 +3894,28 @@ const MAX_ROOSTER_BYTES = 5 * 1024 * 1024;
 const MAX_CODE = 10;
 const DAGEN = ["Ma", "Di", "Wo", "Do", "Vr", "Za", "Zo"];
 const APP_NAAM = "COMBATREADY Instructeur";
-// Opslag, sleutels, logs en plan: gedeeld met het dashboard (bron/beheeropslag.js).
 const { opslag, KV_BUSSEN, kvLogs, kvGroep, codeLabel, foutTekst, isZelfdeBestand, bewaardeBussen, bewaarPlan, laadMetBus, bewaardeLogs, bewaarLogs } = BeheerOpslag;
 const OPSLAAN_MISLUKT = "Opslaan op deze pc is mislukt.";
 
-let bussen = {};      // versleutelde sleutelbestanden per code
-let open = null;      // { bus, code, bestanden, onleesbaar, inhouden, bestandVan, keuze, groepBestand, plan } alleen in geheugen
-let wachtRooster = null;   // gekozen roosterbestand dat nog met het groepswachtwoord geopend moet worden
-let nieuw = null;     // net gemaakte brievenbus: { groepBestand, sleutelBestand, code }
-let slotTeller = 0;   // telt elke vergrendeling: een brievenbus die daarna nog opengaat, wordt weggegooid
+let bussen = {};
+let open = null;
+let wachtRooster = null;
+let nieuw = null;
+let slotTeller = 0;
 
 const kaart = (titel, ...kids) => el("div", { class: "card" }, el("h2", { text: titel }), ...kids);
 const zetSlotKnop = () => { $("#btnLock").hidden = open === null && !Groepen.heeftOpen(); };
 function show(id) {
   for (const s of document.querySelectorAll(".screen")) s.hidden = s.id !== id;
   zetSlotKnop();
-  // De knoppen bovenaan volgen het getoonde scherm.
   const sectie = id === "scrBestanden" ? "#secMaken" : (id === "scrGroepen" || id === "scrGroep" ? "#secGroepen" : "#secLogs");
   for (const knop of ["#secGroepen", "#secLogs", "#secMaken"]) {
     if (knop === sectie) $(knop).setAttribute("aria-current", "page"); else $(knop).removeAttribute("aria-current");
   }
   scrollTo(0, 0);
 }
-const pwUit = (veld) => { const v = $(veld).value; $(veld).value = ""; return v; };   // meteen leegmaken
+const pwUit = (veld) => { const v = $(veld).value; $(veld).value = ""; return v; };
 
-/* ---------- start ---------- */
 function tekenBusKeuze(kiesCode) {
   const codes = Object.keys(bussen).sort((a, b) => a.localeCompare(b, "nl", { numeric: true }));
   $("#openCard").hidden = codes.length === 0;
@@ -4431,16 +3930,12 @@ function startScherm(melding, soort, kiesCode) {
   msg($("#msgStart"), melding || "", soort);
   show("scrStart");
 }
-// De sleutels zoals ze nu op de pc staan: het dashboard (andere pagina) of een ander venster kan er intussen een hebben bewaard of vervangen.
-// Altijd vóór een controle als "staat er al een brievenbus?", anders wordt een elders bewaarde sleutel stil overschreven.
 async function leesBussenOpnieuw() { bussen = await bewaardeBussen(); return bussen; }
-// Terug in beeld op het startscherm: de lijst met brievenbussen bijwerken (melding blijft staan).
 async function ververs() {
   if ($("#scrStart").hidden || open !== null) return;
   try { await leesBussenOpnieuw(); } catch (_) { return; }
   if (!$("#scrStart").hidden && open === null) tekenBusKeuze($("#busKeuze").value);
 }
-// Altijd uitgaan van wat er op de pc staat, niet van wat dit venster onthield: in een ander venster kan intussen iets zijn bijgekomen of gewist.
 async function bewaarBus(sleutelBestand, isAndereBus) { bussen = await BeheerOpslag.bewaarBus(sleutelBestand, isAndereBus); }
 async function opSleutelBestand() {
   const file = $("#sleutelIn").files[0];
@@ -4463,7 +3958,6 @@ async function wisAlles() {
   vergrendel();
 }
 
-/* ---------- brievenbus maken ---------- */
 function maakScherm() {
   nieuw = null;
   for (const id of ["#mCode", "#mGroepPw", "#mPw1", "#mPw2"]) $(id).value = "";
@@ -4488,7 +3982,6 @@ async function maakBus() {
     const gemaakt = Basis.datumTijdNu(new Date());
     const sleutelBestand = await Brievenbus.maakBrievenbus(code, pw1, gemaakt);
     const groepBestand = await Kluis.maakBrievenbusBestand(sleutelBestand.publiek, groepPw, code, gemaakt);
-    // Ingelezen logs blijven staan (versleuteld); het bestand voor de mariniers wordt bewaard zodat het later nog te downloaden is.
     const bijgewerkt = { ...(await bewaardeBussen()), [code]: sleutelBestand };
     await opslag.setAlles({ [KV_BUSSEN]: bijgewerkt, [kvGroep(code)]: groepBestand });
     bussen = bijgewerkt;
@@ -4497,7 +3990,6 @@ async function maakBus() {
   } catch (e) { msg(meld, e instanceof Brievenbus.BusFout ? e.message : OPSLAAN_MISLUKT); }
   finally { busy($("#btnMaak"), false, "4. Maak brievenbus"); }
 }
-// Bestandsnaam met dag en tijd waarop de brievenbus is gemaakt: oud en nieuw zijn zo uit elkaar te houden.
 function naamDeel(gemaakt) {
   const m = /^(\d\d)-(\d\d)-(\d{4}) (\d\d):(\d\d)$/.exec(gemaakt || "");
   return m ? m[3] + "-" + m[2] + "-" + m[1] + "_" + m[4] + m[5] : Basis.datumNu(new Date());
@@ -4509,7 +4001,6 @@ async function download(naam, inhoud, meld) {
   msg(meld, "Gedownload: " + naam, "ok");
 }
 
-/* ---------- openen en slot ---------- */
 async function openBus() {
   const code = $("#busKeuze").value;
   const pw = pwUit("#pwOpen");
@@ -4522,7 +4013,7 @@ async function openBus() {
     if (!bussen[code]) { startScherm("De brievenbus van " + codeLabel(code) + " staat niet meer op deze pc."); return; }
     const bus = await Brievenbus.openBrievenbus(bussen[code], pw);
     const geladen = await laadMetBus(code, bus);
-    if (teller !== slotTeller) return;   // intussen vergrendeld: niet alsnog openen
+    if (teller !== slotTeller) return;
     open = geladen;
     overzichtScherm();
   } catch (e) { msg($("#msgOpen"), foutTekst(e)); }
@@ -4537,15 +4028,14 @@ function vergrendel(melding) {
   for (const id of ["#weekKeuze", "#overzicht", "#persoon", "#dataInfo", "#overzichtTitel", "#roosterInfo"]) $(id).textContent = "";
   for (const id of ["#pwOpen", "#mGroepPw", "#mPw1", "#mPw2", "#mCode", "#pwRooster"]) $(id).value = "";
   for (const id of ["#msgOpen", "#msgLogs", "#msgMaak", "#msgKlaar", "#msgRooster"]) msg($(id), "");
-  for (const id of ["#logsIn", "#sleutelIn", "#roosterIn"]) $(id).value = "";   // gekozen bestanden niet vasthouden
+  for (const id of ["#logsIn", "#sleutelIn", "#roosterIn"]) $(id).value = "";
   $("#roosterPw").hidden = true;
   slot.stop();
   if (inGroepen) { Groepen.lijstScherm(); if (melding) msg($("#msgGroepen"), melding, "ok"); return; }
-  if (inMaken) { $("#title").textContent = APP_NAAM; return show("scrBestanden"); }   // blijven waar je was, leeg
+  if (inMaken) { $("#title").textContent = APP_NAAM; return show("scrBestanden"); }
   startScherm(melding);
 }
 
-/* ---------- logbestanden inlezen ---------- */
 async function opLogBestanden() {
   const files = [...$("#logsIn").files];
   if (!files.length || !open) return;
@@ -4564,7 +4054,7 @@ async function opLogBestanden() {
   try {
     const { bus, code } = open;
     const gelezen = await bewaardeLogs(bus, code, goed);
-    if (!open) return;                       // vergrendeld tijdens het inlezen: niets bewaren
+    if (!open) return;
     await bewaarLogs(code, gelezen);
     if (!open) return;
     open = { ...open, ...gelezen };
@@ -4582,7 +4072,6 @@ async function wisLogs() {
   open = { ...open, inhouden: [], bestanden: [], bestandVan: new Map(), onleesbaar: [], keuze: null };
   overzichtScherm();
 }
-// Eén persoon uit het overzicht halen (bijv. na een tikfout in het V-nummer). Het logbestand van die persoon wordt van deze pc gewist.
 async function wisPersoon(vnr) {
   if (!confirm("V-nummer " + vnr + " uit het overzicht verwijderen? Het ingelezen log van dit nummer wordt van deze pc gewist. Opnieuw inlezen kan altijd.")) return;
   try {
@@ -4598,7 +4087,6 @@ async function wisPersoon(vnr) {
   msg($("#msgLogs"), "V-nummer " + vnr + " verwijderd.", "ok");
 }
 
-/* ---------- rooster inlezen: nodig om open lessen te tonen ---------- */
 function tekenRooster() {
   $("#roosterInfo").textContent = open.plan
     ? "Rooster van " + (open.plan.gemaakt || "?") + ". Het overzicht toont ook welke lessen nog open staan."
@@ -4626,12 +4114,10 @@ async function openRooster() {
   let plan;
   try {
     const geopend = await Kluis.openRooster(wachtRooster, pw);
-    // Zelfde controle als op het dashboard: het groepswachtwoord moet ook het bestand voor de mariniers van deze brievenbus openen.
     await BeheerOpslag.controleerGroepWachtwoord(open, pw);
     plan = Overzicht.controleerPlan(Logboek.planVan(Logboek.controleerRooster(geopend.rooster)));
   } catch (e) { busy($("#btnRoosterOpen"), false, "Open"); return msg(meld, foutTekst(e)); }
   try {
-    // Bewaard voor de brievenbus zelf: daarna is alleen het instructeurswachtwoord nodig.
     await bewaarPlan(open.code, open.bus, plan);
   } catch (_) { return msg(meld, OPSLAAN_MISLUKT); }
   finally { busy($("#btnRoosterOpen"), false, "Open"); }
@@ -4641,8 +4127,6 @@ async function openRooster() {
   msg(meld, "Rooster ingelezen.", "ok");
 }
 
-/* ---------- overzicht ---------- */
-// Zonder eigen keuze: de laatste week waarin iemand iets logde (niet de laatste week van het rooster).
 function huidigeKeuze(mesos) {
   const k = open.keuze || {};
   const gelogd = Overzicht.mesoWeken(open.inhouden);
@@ -4668,7 +4152,6 @@ function tekenKeuze(mesos, k) {
   });
   host.append(chips);
 }
-// Datum en tijd niet midden in een datum afbreken (smal scherm).
 const heel = (tekst) => String(tekst).replace(/-/g, "\u2011").replace(/ /g, "\u00a0");
 const datumKort = (iso) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? "?" : Basis.datumTijdNu(d); };
 function overzichtScherm() {
@@ -4689,9 +4172,8 @@ function overzichtScherm() {
   tekenKeuze(mesos, k);
   $("#overzichtTitel").textContent = k.meso.meso + " · week " + k.wk;
   const aantal = Overzicht.geplandAantal(open.plan, k.meso.meso, k.wk);
-  const heeftPlan = aantal !== null;   // kolom "Open" alleen als het rooster deze week kent
+  const heeftPlan = aantal !== null;
   const rijen = Overzicht.weekOverzicht(open.inhouden, k.meso.meso, k.wk, open.plan);
-  // Gedaan, Niet en Open tellen lessen; theorie staat in een eigen kolom (gedaan van gepland), alleen als er theorie is.
   const metTheorie = (aantal && aantal.theorie > 0) || rijen.some((r) => r.theorieGedaan + r.theorieNiet > 0);
   const theorieCel = (rij) => (aantal && aantal.theorie ? rij.theorieInRooster + "/" + aantal.theorie : String(rij.theorieGedaan));
   const koppen = ["V-nummer", "Gedaan", "Niet", ...(heeftPlan ? ["Open"] : []), ...(metTheorie ? ["Theorie"] : []), "Minuten", "Belasting"];
@@ -4699,7 +4181,6 @@ function overzichtScherm() {
   const body = el("tbody");
   for (const rij of rijen) {
     const knop = el("button", { type: "button", text: rij.vnr });
-    // Oud rooster (besluit 04-12-2026): oranje als zijn rooster ouder is dan het rooster op deze pc.
     const oud = rij.oudRooster ? el("small", { class: "oudrooster", text: "oud rooster (" + heel(String(rij.rooster).slice(0, 10)) + ")" }) : null;
     const tr = el("tr", null, el("td", null, knop, el("small", { text: "ingeleverd " + heel(datumKort(rij.gemaakt)) }), oud),
       ...[rij.gedaan, rij.niet, ...(heeftPlan ? [rij.open] : []), ...(metTheorie ? [theorieCel(rij)] : []), rij.minuten, rij.belasting].map((v) => el("td", { text: String(v) })));
@@ -4712,13 +4193,10 @@ function overzichtScherm() {
   if (pc) host.append(el("p", { class: "note oudrooster", text: pc.aantal
     ? "Het rooster hier is ouder dan dat van " + pc.aantal + (pc.aantal === 1 ? " marinier" : " mariniers") + " (nieuwste: " + String(pc.nieuwste).slice(0, 10) + "). Lees het nieuwe roosterbestand in."
     : "Er is theorie gelogd, maar het rooster hier is van vóór de theorie. Lees het roosterbestand opnieuw in." }));
-  // Op een smal scherm (7 kolommen met Open en Theorie) schuift de tabel opzij in plaats van de laatste kolom af te snijden.
   host.append(el("div", { class: "tabelscroll" }, tabel));
   show("scrOverzicht");
 }
 
-/* ---------- persoon ---------- */
-// MPT-uitslag naast de belasting: uit de groep met dezelfde code, als die in Groepen open staat.
 function mptKaart(vnr) {
   const u = Groepen.uitslagVan(open.code, vnr);
   const UITLEG = {
@@ -4759,10 +4237,7 @@ function persoonScherm(vnr, k) {
   show("scrPersoon");
 }
 
-/* ---------- afdekscherm en automatisch slot ---------- */
 const moetDekken = () => open !== null || Groepen.heeftOpen() || !$("#scrMaak").hidden || !$("#scrBestanden").hidden || Maken.heeftInhoud();
-// Onderdeel kiezen. Bestanden maken heeft geen slot (zoals in de instructie-app); verlaten maakt het leeg.
-// Groepen en logs blijven open bij wisselen; Vergrendel sluit alles.
 function kiesSectie(naam) {
   if (naam === "maken") { if ($("#scrBestanden").hidden) { Maken.reset(); $("#title").textContent = APP_NAAM; show("scrBestanden"); slot.arm(); } return; }
   if (!$("#scrBestanden").hidden) Maken.reset();
@@ -4771,7 +4246,6 @@ function kiesSectie(naam) {
 }
 const slot = Basis.bewaakSlot({ moetDekken, opInactief: () => { if (moetDekken()) vergrendel("Automatisch vergrendeld."); }, idleMs: IDLE_MS, hiddenMs: HIDDEN_MS });
 
-/* ---------- start ---------- */
 function koppelKnoppen() {
   Maken.koppel();
   $("#secMaken").addEventListener("click", () => kiesSectie("maken"));
@@ -4804,7 +4278,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) verv
 async function start() {
   koppelKnoppen();
   await Groepen.koppel({ show, arm: () => slot.arm(), titel: (tekst) => { $("#title").textContent = tekst || APP_NAAM; } });
-  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});   // zoals in de andere onderdelen: de browser mag de opslag dan niet zelf opruimen
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   try { bussen = await bewaardeBussen(); }
   catch (_) { show("scrStart"); return msg($("#msgStart"), "Deze browser kan niets bewaren (privémodus?)."); }
   startScherm();
